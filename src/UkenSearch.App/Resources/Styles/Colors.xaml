@@ -5,9 +5,18 @@
 
     <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
 
-    <Color x:Key="Primary">#512BD4</Color>
-    <Color x:Key="PrimaryDark">#ac99ea</Color>
-    <Color x:Key="PrimaryDarkText">#242424</Color>
+    <Color x:Key="Primary">#164B56</Color>
+    <Color x:Key="PrimaryDark">#8DDACE</Color>
+    <Color x:Key="PrimaryDarkText">#102C33</Color>
+    <Color x:Key="UkenBackground">#F3F7F7</Color>
+    <Color x:Key="UkenBackgroundDark">#101C24</Color>
+    <Color x:Key="UkenSurface">#FFFFFF</Color>
+    <Color x:Key="UkenSurfaceDark">#1A2B35</Color>
+    <Color x:Key="UkenInk">#18333E</Color>
+    <Color x:Key="UkenMuted">#506772</Color>
+    <Color x:Key="UkenMutedDark">#B7CDD2</Color>
+    <Color x:Key="UkenLine">#D5E3E5</Color>
+    <Color x:Key="UkenLineDark">#39515C</Color>
     <Color x:Key="Secondary">#DFD8F7</Color>
     <Color x:Key="SecondaryDarkText">#9880e5</Color>
     <Color x:Key="Tertiary">#2B0B98</Color>

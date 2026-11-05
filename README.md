@@ -3,7 +3,7 @@
 Autor: **Mykola Pozniakov**, nr albumu **180078**, grupa **3**.
 Kontakt uczelniany: s180078@student.uken.krakow.pl.
 
-Wersja 0.2 aplikacji w C#/.NET MAUI dla Windows x64 i Android ARM64.
+Wersja 0.3 aplikacji w C#/.NET MAUI dla Windows x64 i Android ARM64.
 PC przygotowuje bazę: teksty UKEN, źródła i wektory EmbeddingGemma 2 **Text 270M**.
 Plik `knowledge.uken` jest dołączany do APK i aplikacji Windows podczas kompilacji.
 Urządzenie wczytuje gotową bazę; model na urządzeniu oblicza tylko wektor pytania.
@@ -12,8 +12,8 @@ Wspólny kod wyszukiwania znajduje się w `src/UkenSearch.Core`.
 ## Opis projektu na zajęcia
 
 **UKEN Search** jest aplikacją dla studentów UKEN szukających informacji organizacyjnych
-w materiałach uczelni. Zwraca odpowiednie fragmenty i linki do źródeł. Szczegółowe
-opis projektu i dane poniżej służą także jako README do listy kontrolnej 2.
+w materiałach uczelni. Zwraca odpowiednie fragmenty i linki do źródeł. Poniżej
+znajdują się opis projektu i projekt danych do listy kontrolnej 2.
 
 Podstawową rzeczą w aplikacji jest **materiał uczelni**. Projekt jego danych obejmuje
 sześć pól w trzech rodzajach: tekst, data i wybór z listy.
@@ -30,6 +30,24 @@ sześć pól w trzech rodzajach: tekst, data i wybór z listy.
 Tabela opisuje kierunek rozwoju danych wymagany w README na liście 2. Dodanie jej
 nie zmienia obecnego formatu `knowledge.uken` ani nie oznacza implementacji dwóch nowych pól.
 
+## Strona główna i lista 2
+
+Główny `Grid` w `MainPage.xaml` ma wiersze `Auto,*,Auto`: nagłówek, przewijaną
+treść i stałe przyciski. Przykładowa karta w `Border` pokazuje sekretariat, adres,
+telefon i źródło, także przed załadowaniem modelu. Wyniki wyszukiwania są osobnymi kartami.
+
+`App.xaml` dołącza `Colors.xaml` i `Styles.xaml`. Zmieniono `Primary` i `PrimaryDark`,
+dodano kolory `UkenBackground`, `UkenInk` oraz pozostałe kolory jasnego i ciemnego motywu.
+Styl z kluczem `UkenButton` jest użyty bezpośrednio na przyciskach **Uruchom model**
+i **Szukaj**, a `UkenCard` na kartach. Pozostałe przyciski używają stylu pochodnego.
+Własna grafika `Resources/Images/uken_search.svg` przedstawia budynek i lupę;
+jest zasobem `MauiImage`, używanym w XAML jako `uken_search.png`.
+
+Repozytorium Git obejmuje tylko ten projekt. Historia zawiera osobny etap README
+i etap strony głównej. Archiwum do zajęć tworzy `./package-lab.ps1`:
+`submission/180078_lista2.zip` zawiera rozwiązania, źródła i `.git`, bez modelu,
+SDK, `bin`, `obj` i gotowych publikacji. Kartę Word należy dołączyć jako osobny plik.
+
 ## Uruchomienie na Windows
 
 Uruchom `Start-Windows.bat` po zbudowaniu aplikacji. Gotowy program znajduje się w
@@ -45,7 +63,7 @@ W przypadku archiwum `UkenSearch-Windows-x64.zip` rozpakuj cały plik ZIP i uruc
 4. Zobacz trzy fragmenty, źródła, podobieństwo cosinusowe i czas wyszukiwania.
 5. Po przygotowaniu można odłączyć internet. Model jest zapisany w danych aplikacji.
 
-Można również wybrać **Wczytaj pobrany plik .litertlm** i wskazać oficjalny plik
+Można również wybrać **Wczytaj plik** i wskazać oficjalny plik
 `embeddinggemma-2-text-270m.litertlm`. Przy imporcie obowiązuje ten sam rozmiar i SHA256.
 Plik pobrany podczas testów na tym komputerze jest w `.tools/models/`.
 Nie wybieraj wariantów Vision, 740M ani plików skompilowanych dla konkretnego NPU.
@@ -57,7 +75,7 @@ To podpis developerski do demonstracji, nie publikacja w sklepie.
 Instalacja przez USB: `adb install -r <ścieżka-do-Signed.apk>`.
 Po instalacji użyj tych samych przycisków co na Windows. Pierwsze pobranie wymaga internetu.
 Model i dane nie są wysyłane do usługi AI. Link do źródła otwiera przeglądarkę i wymaga sieci.
-Wersja 0.2 ma wyższy numer pakietu i ten sam identyfikator/podpis developerski co 0.1;
+Wersja 0.3 ma wyższy numer pakietu i ten sam identyfikator/podpis developerski co 0.2;
 można zainstalować ją jako aktualizację, zachowując pobrany model w danych aplikacji.
 
 ## Przygotowanie bazy na PC
@@ -106,6 +124,7 @@ dotnet workload install maui-windows maui-android
 ./build.ps1 -Target Check
 ```
 
+Otwórz rozwiązanie `UkenSearch.sln` (dostępny jest również format `.slnx`).
 Projekt aplikacji: `src/UkenSearch.App/UkenSearch.App.csproj`.
 Do otwarcia w IDE wymagane jest środowisko obsługujące .NET 10 MAUI.
 Aktualny zakres wieloplatformowy to Windows i Android; iOS/macOS nie są skonfigurowane.
@@ -171,5 +190,8 @@ ale błąd pobrania, obliczeń lub wektorów zawsze przerywa uruchomienie.
 Poprzednią wersję użytkownik uruchomił na Androidzie: zgłosił działający, szybki wyszukiwacz
 i powolne indeksowanie materiałów. W wersji 0.2 to indeksowanie przeniesiono na PC.
 Nowy APK wymaga sprawdzenia po aktualizacji na fizycznym telefonie.
-Stan końcowych kompilacji i uruchomienia okna jest zapisany w `MEMOIRE.md`.
-Dowody znajdują się w `verification/`, a stan prac w `MEMOIRE.md`.
+Wersja 0.3: kompilacje Windows i Android zakończone, podpis APK zweryfikowany.
+W interfejsie Windows uruchomiono model i wykonano zapytanie o sekretariat:
+prawidłowy pierwszy wynik, 253 ms. Testy logiki: 14/14; jakość kontrolna bez zmian.
+Nowy wygląd sprawdzono w systemowym ciemnym motywie Windows. Walidacja tej wersji
+na fizycznym telefonie pozostaje do wykonania.

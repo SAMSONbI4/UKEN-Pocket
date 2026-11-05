@@ -2,37 +2,88 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:UkenSearch.App.ViewModels"
-             x:Class="UkenSearch.App.MainPage" x:DataType="vm:SearchViewModel" Title="UKEN Search">
-    <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="10" MaximumWidthRequest="900" HorizontalOptions="Fill">
-            <Label Text="UKEN — wyszukiwanie lokalne" FontSize="22" FontAttributes="Bold" />
-            <Label Text="Prototyp • EmbeddingGemma 2 Text 270M • Windows / Android" FontSize="12" />
-            <Label Text="{Binding KnowledgeSummary}" FontSize="13" />
-            <Button Text="Uruchom model (pierwszy raz pobiera 165 MB)" Command="{Binding InitializeCommand}" AutomationId="InitializeButton" />
-            <Button Text="Wczytaj pobrany plik .litertlm" Command="{Binding ImportCommand}" AutomationId="ImportButton" />
-            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
-            <Label Text="{Binding Status}" AutomationId="StatusLabel" FontSize="13" />
-            <Button Text="Anuluj" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" />
-            <Editor Text="{Binding Query}" Placeholder="Wpisz pytanie po polsku…" MaxLength="500" AutoSize="TextChanges" MinimumHeightRequest="80" AutomationId="QueryEditor" />
-            <Button Text="Szukaj" Command="{Binding SearchCommand}" AutomationId="SearchButton" />
-            <Button Text="Przykładowe pytanie" Command="{Binding ExampleCommand}" />
-            <Label Text="{Binding SearchSummary}" FontSize="13" />
-            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Results}" Spacing="12">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ResultItem">
-                        <Border Padding="12" Stroke="Gray" StrokeThickness="1">
-                            <VerticalStackLayout Spacing="6">
-                                <Label Text="{Binding Title}" FontAttributes="Bold" />
-                                <Label Text="{Binding Text}" />
-                                <Label Text="{Binding ScoreLabel}" FontSize="12" />
-                                <Label Text="{Binding SourceUrl}" FontSize="12" LineBreakMode="CharacterWrap" />
-                                <Button Text="Otwórz źródło" Command="{Binding OpenSourceCommand}" />
-                            </VerticalStackLayout>
-                        </Border>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
+             x:Class="UkenSearch.App.MainPage" x:DataType="vm:SearchViewModel" Title="UKEN Search"
+             BackgroundColor="{AppThemeBinding Light={StaticResource UkenBackground}, Dark={StaticResource UkenBackgroundDark}}">
+    <!-- L02: fixed header and actions; only the middle row scrolls. -->
+    <Grid RowDefinitions="Auto,*,Auto" Padding="20" RowSpacing="16"
+          MaximumWidthRequest="900" HorizontalOptions="Fill">
+        <Grid Grid.Row="0" ColumnDefinitions="*,60" ColumnSpacing="12">
+            <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                <Label Text="UKEN Search" Style="{StaticResource UkenHeading}" FontSize="28" />
+                <Label Text="Informacje uczelni pod ręką" Style="{StaticResource UkenCaption}" />
             </VerticalStackLayout>
-            <Label Text="Podobieństwo nie jest pewnością odpowiedzi. Prototyp zawsze pokazuje 3 najbliższe fragmenty, także dla pytań spoza bazy. Otwarcie źródła wymaga internetu." FontSize="12" />
-        </VerticalStackLayout>
-    </ScrollView>
+            <Image Grid.Column="1" Source="uken_search.png" WidthRequest="60" HeightRequest="60"
+                   Aspect="AspectFit" SemanticProperties.Description="Budynek uczelni i lupa" />
+        </Grid>
+
+        <ScrollView Grid.Row="1" AutomationId="ContentScroll">
+            <VerticalStackLayout Spacing="16">
+                <!-- The worksheet explicitly asks for a hard-coded example with at least three fields. -->
+                <Border Style="{StaticResource UkenCard}">
+                    <VerticalStackLayout Spacing="7">
+                        <Label Text="PRZYKŁADOWY MATERIAŁ · KONTAKT" Style="{StaticResource UkenCaption}" />
+                        <Label Text="Sekretariat Instytutu Nauk Technicznych" Style="{StaticResource UkenHeading}" />
+                        <Label Text="Adres: ul. Podchorążych 2, Kraków · pokój 32" Style="{StaticResource UkenBody}" />
+                        <Label Text="Telefon: 12 662 63 31" Style="{StaticResource UkenBody}" />
+                        <Label Text="Źródło: https://int.uken.krakow.pl/" Style="{StaticResource UkenCaption}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource UkenCard}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Znajdź informację" Style="{StaticResource UkenHeading}" />
+                        <Label Text="Zapytaj własnymi słowami. Otrzymasz trzy fragmenty i linki do źródeł."
+                               Style="{StaticResource UkenCaption}" />
+                        <Editor Text="{Binding Query}" Placeholder="Np. gdzie jest sekretariat?"
+                                TextColor="{AppThemeBinding Light={StaticResource UkenInk}, Dark={StaticResource White}}"
+                                PlaceholderColor="{AppThemeBinding Light={StaticResource UkenMuted}, Dark={StaticResource UkenMutedDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource UkenBackground}, Dark={StaticResource UkenBackgroundDark}}"
+                                FontSize="15" MaxLength="500" AutoSize="TextChanges" MinimumHeightRequest="78"
+                                MaximumHeightRequest="150" AutomationId="QueryEditor" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Button Text="Uruchom model" Style="{StaticResource UkenButton}"
+                                    Command="{Binding InitializeCommand}" AutomationId="InitializeButton" />
+                            <Button Grid.Column="1" Text="Wczytaj plik" Style="{StaticResource UkenSecondaryButton}"
+                                    Command="{Binding ImportCommand}" AutomationId="ImportButton" />
+                        </Grid>
+                        <Label Text="Pierwsze pobranie: ok. 165 MB. Później wyszukiwanie działa offline."
+                               Style="{StaticResource UkenCaption}" />
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                                               WidthRequest="20" HeightRequest="20" />
+                            <Label Grid.Column="1" Text="{Binding Status}" Style="{StaticResource UkenCaption}"
+                                   AutomationId="StatusLabel" />
+                        </Grid>
+                        <Button Text="Anuluj operację" Style="{StaticResource UkenSecondaryButton}"
+                                Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="{Binding SearchSummary}" Style="{StaticResource UkenCaption}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Results}" Spacing="12">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ResultItem">
+                            <Border Style="{StaticResource UkenCard}">
+                                <VerticalStackLayout Spacing="8">
+                                    <Label Text="{Binding Title}" Style="{StaticResource UkenHeading}" />
+                                    <Label Text="{Binding Text}" Style="{StaticResource UkenBody}" />
+                                    <Label Text="{Binding ScoreLabel}" Style="{StaticResource UkenCaption}" />
+                                    <Label Text="{Binding SourceUrl}" Style="{StaticResource UkenCaption}" LineBreakMode="CharacterWrap" />
+                                    <Button Text="Otwórz źródło" Style="{StaticResource UkenSecondaryButton}" Command="{Binding OpenSourceCommand}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <Label Text="{Binding KnowledgeSummary}" Style="{StaticResource UkenCaption}" />
+                <Label Text="Podobieństwo nie jest pewnością odpowiedzi. Sprawdź źródło; prototyp pokazuje wyniki również dla pytań spoza bazy."
+                       Style="{StaticResource UkenCaption}" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <Button Text="Szukaj" Style="{StaticResource UkenButton}" Command="{Binding SearchCommand}" AutomationId="SearchButton" />
+            <Button Grid.Column="1" Text="Przykład" Style="{StaticResource UkenSecondaryButton}" Command="{Binding ExampleCommand}" />
+        </Grid>
+    </Grid>
 </ContentPage>
