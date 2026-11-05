@@ -1,0 +1,11 @@
+.tools/
+bin/
+obj/
+artifacts/
+*.user
+*.litertlm
+.vs/
+submission/
+verification/
+MEMOIRE.md
+COURSE_PLAN.md

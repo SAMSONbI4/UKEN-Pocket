@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:UkenSearch.App.ViewModels"
+             x:Class="UkenSearch.App.MainPage" x:DataType="vm:SearchViewModel" Title="UKEN Search">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="10" MaximumWidthRequest="900" HorizontalOptions="Fill">
+            <Label Text="UKEN — wyszukiwanie lokalne" FontSize="22" FontAttributes="Bold" />
+            <Label Text="Prototyp • EmbeddingGemma 2 Text 270M • Windows / Android" FontSize="12" />
+            <Label Text="{Binding KnowledgeSummary}" FontSize="13" />
+            <Button Text="Uruchom model (pierwszy raz pobiera 165 MB)" Command="{Binding InitializeCommand}" AutomationId="InitializeButton" />
+            <Button Text="Wczytaj pobrany plik .litertlm" Command="{Binding ImportCommand}" AutomationId="ImportButton" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            <Label Text="{Binding Status}" AutomationId="StatusLabel" FontSize="13" />
+            <Button Text="Anuluj" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" />
+            <Editor Text="{Binding Query}" Placeholder="Wpisz pytanie po polsku…" MaxLength="500" AutoSize="TextChanges" MinimumHeightRequest="80" AutomationId="QueryEditor" />
+            <Button Text="Szukaj" Command="{Binding SearchCommand}" AutomationId="SearchButton" />
+            <Button Text="Przykładowe pytanie" Command="{Binding ExampleCommand}" />
+            <Label Text="{Binding SearchSummary}" FontSize="13" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Results}" Spacing="12">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ResultItem">
+                        <Border Padding="12" Stroke="Gray" StrokeThickness="1">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{Binding Title}" FontAttributes="Bold" />
+                                <Label Text="{Binding Text}" />
+                                <Label Text="{Binding ScoreLabel}" FontSize="12" />
+                                <Label Text="{Binding SourceUrl}" FontSize="12" LineBreakMode="CharacterWrap" />
+                                <Button Text="Otwórz źródło" Command="{Binding OpenSourceCommand}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+            <Label Text="Podobieństwo nie jest pewnością odpowiedzi. Prototyp zawsze pokazuje 3 najbliższe fragmenty, także dla pytań spoza bazy. Otwarcie źródła wymaga internetu." FontSize="12" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
