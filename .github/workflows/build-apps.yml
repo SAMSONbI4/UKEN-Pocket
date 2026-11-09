@@ -1,0 +1,82 @@
+name: Build apps
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-apps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.target }} Release
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [Windows, Android]
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: global.json
+      - name: Install MAUI workload
+        shell: pwsh
+        env:
+          BUILD_TARGET: ${{ matrix.target }}
+        run: |
+          $workload = if ($env:BUILD_TARGET -eq 'Windows') { 'maui-windows' } else { 'maui-android' }
+          dotnet workload install $workload
+          if ($LASTEXITCODE -ne 0) { throw 'Workload install failed' }
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        if: matrix.target == 'Android'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android dependencies
+        if: matrix.target == 'Android'
+        shell: pwsh
+        run: |
+          if (!$env:ANDROID_HOME) { throw 'Runner Android SDK path is missing' }
+          dotnet build src/UkenSearch.App/UkenSearch.App.csproj -t:InstallAndroidDependencies -f net10.0-android -p:UkenBuildTarget=Android "-p:AndroidSdkDirectory=$env:ANDROID_HOME" "-p:JavaSdkDirectory=$env:JAVA_HOME" -p:AcceptAndroidSdkLicenses=True
+          if ($LASTEXITCODE -ne 0) { throw 'Android dependency setup failed' }
+      - name: Build Windows
+        if: matrix.target == 'Windows'
+        shell: pwsh
+        run: ./build.ps1 -Target Windows
+      - name: Build Android
+        if: matrix.target == 'Android'
+        shell: pwsh
+        run: ./build.ps1 -Target Android -AndroidSdk $env:ANDROID_HOME -JavaSdk $env:JAVA_HOME
+      - name: Include notices in Windows distribution
+        if: matrix.target == 'Windows'
+        shell: pwsh
+        run: Copy-Item LICENSE,THIRD_PARTY_NOTICES.txt -Destination artifacts/windows
+      - name: Upload Windows build
+        if: matrix.target == 'Windows'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: UKEN-Pocket-Windows-x64
+          path: artifacts/windows/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload Android build
+        if: matrix.target == 'Android'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: UKEN-Pocket-Android-arm64
+          path: |
+            artifacts/android/*-Signed.apk
+            LICENSE
+            THIRD_PARTY_NOTICES.txt
+          if-no-files-found: error
+          retention-days: 7

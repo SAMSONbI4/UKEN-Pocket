@@ -9,3 +9,14 @@ submission/
 verification/
 MEMOIRE.md
 COURSE_PLAN.md
+
+# Local credentials and signing material
+.env
+.env.*
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.pem
+*.key
+*.part
