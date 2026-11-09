@@ -1,5 +1,6 @@
 using System.Globalization;
 using UkenSearch.Core;
+using UkenSearch.App.Models;
 
 namespace UkenSearch.App;
 
@@ -15,7 +16,30 @@ internal static class MaterialCatalog
     public static int NumberFor(string id) => Numbers.TryGetValue(id, out var number)
         ? number : throw new ArgumentException("Materiał nie należy do bieżącej bazy.", nameof(id));
 
-    public static SourceFragment? Find(string? value) =>
-        int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
-        && number >= 1 && number <= Materials.Count ? Materials[number - 1] : null;
+    public static List<Material> CreateLibrary() => Materials.Select(x => FromFragment(x)).ToList();
+
+    public static Material FromFragment(SourceFragment source, float? similarity = null) => new()
+    {
+        Number = NumberFor(source.Id), Id = source.Id, Title = source.Title,
+        Text = source.Text, SourceUrl = source.SourceUrl,
+        VerifiedOn = DateTime.ParseExact(Corpus.SnapshotDate, "yyyy-MM-dd", CultureInfo.InvariantCulture),
+        Category = source.Id switch
+        {
+            "finanse" or "raty" or "powtarzanie" => "Opłaty",
+            "przeniesienie" or "wznowienie" or "regulamin" or "harmonogram" => "Organizacja studiów",
+            "legitymacja" or "dyplom" => "Dokumenty",
+            "sekretariat" => "Kontakty", "erasmus" => "Mobilność", "wsparcie" => "Wsparcie",
+            _ => "Inne"
+        },
+        Similarity = similarity
+    };
+
+    public static Material CreateExample(int number) => new()
+    {
+        Number = number, Id = $"przyklad-{number}", Title = $"Przykładowy materiał {number}",
+        Category = "Przykład lokalny",
+        Text = "To przykładowy wpis dodany przyciskiem. Jest dostępny tylko do zamknięcia aplikacji. " +
+               "Nie jest informacją uczelni i nie uczestniczy w wyszukiwaniu Gemma.",
+        SourceUrl = "", VerifiedOn = null, Similarity = null
+    };
 }

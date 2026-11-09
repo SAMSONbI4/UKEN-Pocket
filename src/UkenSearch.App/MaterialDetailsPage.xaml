@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:UkenSearch.App.Models"
+             x:DataType="models:Material"
              x:Class="UkenSearch.App.MaterialDetailsPage" Title="Szczegóły materiału"
              BackgroundColor="{AppThemeBinding Light={StaticResource UkenBackground}, Dark={StaticResource UkenBackgroundDark}}">
     <Grid RowDefinitions="*,Auto" Padding="20" RowSpacing="16" MaximumWidthRequest="900">
@@ -9,15 +11,21 @@
                 <Label Text="Szczegóły materiału" Style="{StaticResource UkenHeading}" FontSize="26" />
                 <Border Style="{StaticResource UkenCard}">
                     <VerticalStackLayout Spacing="14">
-                        <Label x:Name="NumberLabel" Text="Brak numeru materiału" Style="{StaticResource UkenCaption}" AutomationId="MaterialNumberLabel" />
-                        <Label x:Name="MaterialTitle" Text="Nie znaleziono materiału" Style="{StaticResource UkenHeading}" />
-                        <Label x:Name="MaterialText" Text="Wróć do wyników i wybierz materiał." Style="{StaticResource UkenBody}" />
-                        <Label x:Name="SourceLabel" Style="{StaticResource UkenCaption}" LineBreakMode="CharacterWrap" />
-                        <Button x:Name="SourceButton" Text="Otwórz źródło" IsVisible="False"
+                        <Label Text="{Binding Number, StringFormat='Numer materiału: {0:D2}'}" Style="{StaticResource UkenCaption}" AutomationId="MaterialNumberLabel" />
+                        <Label Text="{Binding Id, StringFormat='Identyfikator: {0}'}" Style="{StaticResource UkenCaption}" />
+                        <Label Text="{Binding Title}" Style="{StaticResource UkenHeading}" />
+                        <Label Text="{Binding Category, StringFormat='Kategoria: {0}'}" Style="{StaticResource UkenBody}" />
+                        <Label Text="{Binding VerifiedOn, StringFormat='Sprawdzono: {0:dd.MM.yyyy}', TargetNullValue='Sprawdzono: brak — przykład lokalny'}"
+                               Style="{StaticResource UkenCaption}" />
+                        <Label Text="{Binding Text}" Style="{StaticResource UkenBody}" />
+                        <Label Text="{Binding SourceDisplay}" Style="{StaticResource UkenCaption}" LineBreakMode="CharacterWrap" />
+                        <Label Text="{Binding Similarity, StringFormat='Podobieństwo: {0:F3} (nie pewność)', TargetNullValue='Podobieństwo: nie obliczono — widok katalogu'}"
+                               Style="{StaticResource UkenCaption}" />
+                        <Button Text="Otwórz źródło" IsVisible="{Binding HasSource}"
                                 Style="{StaticResource UkenSecondaryButton}" Clicked="OnSourceClicked" />
                     </VerticalStackLayout>
                 </Border>
-                <Label x:Name="SnapshotLabel" Style="{StaticResource UkenCaption}" />
+                <Label Text="Zapisany materiał może być nieaktualny. Sprawdź datę i źródło." Style="{StaticResource UkenCaption}" />
                 <Label x:Name="ErrorLabel" Style="{StaticResource UkenCaption}" />
             </VerticalStackLayout>
         </ScrollView>

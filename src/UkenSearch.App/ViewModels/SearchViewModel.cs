@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using System.Windows.Input;
+using UkenSearch.App.Models;
 using UkenSearch.Core;
 
 namespace UkenSearch.App.ViewModels;
@@ -17,15 +17,18 @@ public sealed class SearchViewModel : INotifyPropertyChanged
     private string _summary = "";
     private bool _busy;
     private int _example;
+    private readonly List<Material> _library = MaterialCatalog.CreateLibrary();
     public event PropertyChangedEventHandler? PropertyChanged;
-    public ObservableCollection<ResultItem> Results { get; } = [];
+    public ObservableCollection<Material> Results { get; } = [];
+    public string ListSummary => $"Na liście: {Results.Count} • dotknij materiału, aby otworzyć szczegóły";
+    public bool CanChangeList => !IsBusy;
     public string Query { get => _query; set { _query = value; Changed(); SearchCommand.ChangeCanExecute(); } }
     public string Status { get => _status; private set { _status = value; Changed(); } }
     public string SearchSummary { get => _summary; private set { _summary = value; Changed(); } }
     public string KnowledgeSummary => _search.IsReady
         ? $"{_search.Documents.Count} fragmentów UKEN • materiały z {_search.SnapshotDate} • wektory przygotowane na PC. Wyniki to zapisane materiały."
         : "Gotowa baza UKEN jest dołączona do aplikacji. Urządzenie nie indeksuje materiałów; model oblicza tylko wektory pytań.";
-    public bool IsBusy { get => _busy; private set { _busy = value; Changed(); RefreshCommands(); } }
+    public bool IsBusy { get => _busy; private set { _busy = value; Changed(); Changed(nameof(CanChangeList)); RefreshCommands(); } }
     public Command InitializeCommand { get; }
     public Command ImportCommand { get; }
     public Command SearchCommand { get; }
@@ -39,7 +42,31 @@ public sealed class SearchViewModel : INotifyPropertyChanged
         SearchCommand = new Command(async () => await RunAsync(SearchAsync), () => !IsBusy && _search.IsReady && !string.IsNullOrWhiteSpace(Query));
         CancelCommand = new Command(() => _operation?.Cancel(), () => IsBusy);
         ExampleCommand = new Command(() => Query = Examples[_example++ % Examples.Length], () => !IsBusy);
+        Results.CollectionChanged += (_, _) => Changed(nameof(ListSummary));
+        ShowAllMaterials();
     }
+
+    public void ShowAllMaterials()
+    {
+        if (IsBusy) return;
+        Results.Clear();
+        foreach (var material in _library) Results.Add(material);
+        SearchSummary = "Wszystkie materiały. Przeglądanie nie wymaga uruchomienia modelu.";
+    }
+
+    public Material? AddExample()
+    {
+        if (IsBusy) return null;
+        var material = MaterialCatalog.CreateExample(_library.Count + 1);
+        // Restore the complete list before Add so the new row is one collection notification.
+        ShowAllMaterials();
+        _library.Add(material);
+        Results.Insert(0, material);
+        Status = "Dodano przykład lokalny. Zniknie po zamknięciu aplikacji; Gemma go nie przeszukuje.";
+        return material;
+    }
+
+    public void ReportNavigationError(string message) => Status = message;
 
     private static readonly string[] Examples =
     [
@@ -73,7 +100,7 @@ public sealed class SearchViewModel : INotifyPropertyChanged
         Results.Clear(); SearchSummary = "";
         Status = "Obliczanie embeddingu pytania i porównywanie fragmentów…";
         var result = await _search.SearchAsync(Query, ct);
-        foreach (var hit in result.Hits) Results.Add(new ResultItem(hit, message => Status = message));
+        foreach (var hit in result.Hits) Results.Add(MaterialCatalog.FromFragment(hit.Fragment, hit.Similarity));
         SearchSummary = $"3 najbliższe fragmenty • {result.Elapsed.TotalMilliseconds:F0} ms • lokalnie na CPU";
         Status = "Wyszukiwanie zakończone.";
     }
@@ -99,31 +126,4 @@ public sealed class SearchViewModel : INotifyPropertyChanged
         SearchCommand.ChangeCanExecute(); CancelCommand.ChangeCanExecute(); ExampleCommand.ChangeCanExecute();
     }
     private void Changed([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-}
-
-public sealed class ResultItem
-{
-    public int MaterialNumber { get; }
-    public string Title { get; }
-    public string Text { get; }
-    public string SourceUrl { get; }
-    public string ScoreLabel { get; }
-    public ICommand OpenSourceCommand { get; }
-    public ICommand OpenDetailsCommand { get; }
-    public ResultItem(SearchHit hit, Action<string> reportError)
-    {
-        MaterialNumber = MaterialCatalog.NumberFor(hit.Fragment.Id);
-        Title = hit.Fragment.Title; Text = hit.Fragment.Text; SourceUrl = hit.Fragment.SourceUrl;
-        ScoreLabel = $"Podobieństwo cosinusowe: {hit.Similarity:F3} (nie procent pewności)";
-        OpenDetailsCommand = new Command(async () =>
-        {
-            try { await ((AppShell)Shell.Current).OpenMaterialAsync(MaterialNumber); }
-            catch (Exception ex) { reportError($"Nie udało się otworzyć szczegółów: {ex.Message}"); }
-        });
-        OpenSourceCommand = new Command(async () =>
-        {
-            try { await Browser.Default.OpenAsync(SourceUrl, BrowserLaunchMode.External); }
-            catch (Exception ex) { reportError($"Nie udało się otworzyć źródła: {ex.Message}"); }
-        });
-    }
 }

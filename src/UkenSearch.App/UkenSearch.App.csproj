@@ -11,8 +11,8 @@
     <Nullable>enable</Nullable>
     <ApplicationTitle>UKEN Search</ApplicationTitle>
     <ApplicationId>pl.uken.prototype.search</ApplicationId>
-    <ApplicationDisplayVersion>0.4</ApplicationDisplayVersion>
-    <ApplicationVersion>4</ApplicationVersion>
+    <ApplicationDisplayVersion>0.5</ApplicationDisplayVersion>
+    <ApplicationVersion>5</ApplicationVersion>
     <!-- L03 uses QueryProperty reflection; retain partial trimming (no NativeAOT). -->
     <TrimMode>partial</TrimMode>
     <WindowsPackageType>None</WindowsPackageType>

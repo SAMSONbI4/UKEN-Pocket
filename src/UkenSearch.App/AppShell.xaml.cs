@@ -9,12 +9,16 @@ public partial class AppShell : Shell
 		Routing.RegisterRoute(nameof(MaterialDetailsPage), typeof(MaterialDetailsPage));
 	}
 
-	public async Task OpenMaterialAsync(int number)
+	public async Task OpenMaterialAsync(Models.Material material)
 	{
 		// One guard for every result: two quick taps must not push two detail pages.
 		if (_openingDetails || CurrentPage is MaterialDetailsPage) return;
 		_openingDetails = true;
-		try { await GoToAsync($"{nameof(MaterialDetailsPage)}?id={number}"); }
+		try
+		{
+			await GoToAsync(nameof(MaterialDetailsPage),
+				new ShellNavigationQueryParameters { ["Material"] = material });
+		}
 		finally { _openingDetails = false; }
 	}
 }

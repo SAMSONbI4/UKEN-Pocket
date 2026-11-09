@@ -3,7 +3,7 @@
 Autor: **Mykola Pozniakov**, nr albumu **180078**, grupa **3**.
 Kontakt uczelniany: s180078@student.uken.krakow.pl.
 
-Wersja 0.4 aplikacji w C#/.NET MAUI dla Windows x64 i Android ARM64.
+Wersja 0.5 aplikacji w C#/.NET MAUI dla Windows x64 i Android ARM64.
 PC przygotowuje bazę: teksty UKEN, źródła i wektory EmbeddingGemma 2 **Text 270M**.
 Plik `knowledge.uken` jest dołączany do APK i aplikacji Windows podczas kompilacji.
 Urządzenie wczytuje gotową bazę; model na urządzeniu oblicza tylko wektor pytania.
@@ -13,28 +13,32 @@ Wspólny kod wyszukiwania znajduje się w `src/UkenSearch.Core`.
 
 **UKEN Search** jest aplikacją dla studentów UKEN szukających informacji organizacyjnych
 w materiałach uczelni. Zwraca odpowiednie fragmenty i linki do źródeł. Poniżej
-znajdują się opis projektu i projekt danych do listy kontrolnej 2.
+znajdują się opis projektu i model danych rozwinięty w liście kontrolnej 4.
 
-Podstawową rzeczą w aplikacji jest **materiał uczelni**. Projekt jego danych obejmuje
-sześć pól w trzech rodzajach: tekst, data i wybór z listy.
+Podstawową rzeczą w aplikacji jest **materiał uczelni**. Publiczna klasa
+`Models/Material.cs` ma osiem właściwości danych z `get; set;`:
 
 | Pole | Typ C# | Znaczenie | Stan |
 | --- | --- | --- | --- |
-| `Id` | `string` | Stały identyfikator fragmentu | Istnieje w `SourceFragment` |
+| `Number` | `int` | Numer w bieżącym katalogu | Wdrożone w Material |
+| `Id` | `string` | Stały identyfikator fragmentu | Zachowany z SourceFragment |
 | `Title` | `string` | Tytuł materiału | Istnieje |
 | `Text` | `string` | Treść informacji | Istnieje |
 | `SourceUrl` | `string` | Adres oficjalnego źródła | Istnieje |
-| `VerifiedOn` | `DateTime` | Data sprawdzenia źródła | Planowane pole materiału; obecnie jest wspólna data pakietu |
-| `Category` | `MaterialCategory` (`enum`) | Wybór, np. Opłaty, Dokumenty, Kontakty, Mobilność | Planowane |
+| `VerifiedOn` | `DateTime?` | Data sprawdzenia źródła | Data istniejącego pakietu; null dla lokalnego przykładu |
+| `Category` | `string` | Opłaty, Dokumenty, Kontakty itd. | Wdrożone jako tekst zgodnie ze ściągą L04 |
+| `Similarity` | `float?` | Cosinus dla danego zapytania | null w katalogu, liczba w wynikach Gemma |
 
-Tabela opisuje kierunek rozwoju danych wymagany w README na liście 2. Dodanie jej
-nie zmienia obecnego formatu `knowledge.uken` ani nie oznacza implementacji dwóch nowych pól.
+MaterialCatalog tworzy obiekty z istniejącego corpus.json. Data nie jest datą
+dzisiejszą: pochodzi ze stanu materiałów 2026-10-25. Kategorie dodano w warstwie UI.
+Format knowledge.uken i gotowe wektory pozostają bez zmian. Pomocnicze właściwości
+HasSource, HasSimilarity i SourceDisplay służą prezentacji, nie są dodatkowymi danymi.
 
 ## Strona główna i lista 2
 
-Główny `Grid` w `MainPage.xaml` ma wiersze `Auto,*,Auto`: nagłówek, przewijaną
-treść i stałe przyciski. Przykładowa karta w `Border` pokazuje sekretariat, adres,
-telefon i źródło, także przed załadowaniem modelu. Wyniki wyszukiwania są osobnymi kartami.
+Główny `Grid` w `MainPage.xaml` zachowuje wiersze `Auto,*,Auto`: nagłówek, przewijaną
+treść i stałe przyciski. L04 zastępuje statyczny przykład i BindableLayout jednym
+CollectionView wewnątrz wiersza `*`, bez nadrzędnego ScrollView.
 
 `App.xaml` dołącza `Colors.xaml` i `Styles.xaml`. Zmieniono `Primary` i `PrimaryDark`,
 dodano kolory `UkenBackground`, `UkenInk` oraz pozostałe kolory jasnego i ciemnego motywu.
@@ -48,34 +52,48 @@ i etap strony głównej. Archiwum do zajęć tworzy `./package-lab.ps1`:
 `submission/180078_lista2.zip` zawiera rozwiązania, źródła i `.git`, bez modelu,
 SDK, `bin`, `obj` i gotowych publikacji. Kartę Word należy dołączyć jako osobny plik.
 
-## Nawigacja i lista 3
+## Nawigacja i lista 4
 
 `App.CreateWindow` uruchamia `AppShell`. Dwie karty to **Szukaj** (zachowana
 MainPage) i **O aplikacji** (AboutPage). Każda ma tytuł, trasę i lokalną ikonę SVG.
 AboutPage pokazuje wersję z AppInfo, autora i cel aplikacji w stylach z listy 2.
 
-Po wyszukaniu kliknij **Szczegóły** na dowolnym wyniku. Trasa
-`MaterialDetailsPage?id=10` otwiera materiał numer 10. `[QueryProperty]` przekazuje
-`id` do właściwości `MaterialNumber`; nazwa nie koliduje z odziedziczonym `Element.Id`.
-W szczegółach są numer, tytuł, zapisany tekst, źródło i **Wróć**. Powrót używa
-`GoToAsync("..")`. Trasę szczegółów rejestrujemy w C#; trasy kart są w AppShell.xaml.
+Przed uruchomieniem modelu lista pokazuje **12 materiałów**. Kolekcja
+`ObservableCollection<Material>` jest w istniejącym SearchViewModel, który pozostaje
+BindingContext strony; nie cofamy działającego MVVM do `BindingContext = this`.
+`x:DataType` strony to SearchViewModel, a DataTemplate i szczegółów to Material.
+Każdy wiersz pokazuje związane tytuł, kategorię, numer oraz wynik podobieństwa,
+jeśli pochodzi z wyszukiwania. EmptyView opisuje pustą listę.
+
+Dotknięcie wiersza wywołuje SelectionChanged i przekazuje **cały obiekt** w
+`ShellNavigationQueryParameters["Material"]`. `[QueryProperty]` odbiera go do
+właściwości Material i ustawia BindingContext szczegółów. Wszystkie osiem pól
+widać przez Binding; datę i liczby formatuje StringFormat. Dawne `?id=...` usunięto.
+Po przejściu zaznaczenie jest zerowane w finally, więc ten sam wiersz można wybrać
+ponownie po powrocie. **Wróć** nadal używa `GoToAsync("..")`.
 
 MaterialCatalog przypisuje numery według kolejności bieżącego corpus.json: np.
 sekretariat = 10, mobilność = 12. Numer nie zależy od miejsca w rankingu.
-Istniejące tekstowe identyfikatory i knowledge.uken nie zmieniają się. Numery służą
-nawigacji w tej wersji bazy; nie są trwałymi identyfikatorami między aktualizacjami.
-Nieprawidłowy numer daje komunikat z możliwością powrotu. Wspólna blokada zapobiega
-otwarciu kilku stron po szybkich dotknięciach różnych wyników.
+Istniejące tekstowe identyfikatory i knowledge.uken nie zmieniają się. Numery są
+oznaczeniami tej wersji katalogu, nie trwałymi identyfikatorami między aktualizacjami.
+Wspólna blokada zapobiega otwarciu kilku stron po szybkich dotknięciach wyników.
+
+**Dodaj przykład** wstawia nowy Material na początek widoku przez `Results.Insert`; ekran odświeża
+ObservableCollection. Przykład ma unikalny numer/Id, nie ma oficjalnego źródła,
+daty weryfikacji ani embeddingu. Jest oznaczony jako lokalny i znika po zamknięciu
+aplikacji. Nie zmienia bazy UKEN i nie jest przeszukiwany przez Gemma.
+**Wszystkie materiały** przywraca katalog wraz z przykładami po wyszukaniu.
 
 Shell zachowuje stronę Szukaj wraz z pytaniem, wynikami i instancją modelu.
-Pozostałe strony nie tworzą SemanticSearch. Dla używanego przez L03 QueryProperty
+Pozostałe strony nie tworzą SemanticSearch. Dla używanego przez L03/L04 QueryProperty
 ustawiono częściowy trimming (`TrimMode=partial`), bez NativeAOT.
 
-Przykład pokazu: uruchom model → wyszukaj sekretariat → otwórz pierwszy wynik
-(numer 10) → Wróć → otwórz drugi wynik (numer 12) → Wróć → O aplikacji → Szukaj.
-Pytanie i wyniki powinny zostać na ekranie bez ponownego uruchomienia modelu.
-ZIP na listę 3: `./package-lab.ps1 -List 3`. Wynik: `submission/180078_lista3.zip`.
-Do Teams / Lista kontrolna 3 dołącz osobno `180078_lista3.docx` z prawdziwymi zrzutami.
+Pokaz L04: Wszystkie materiały → dotknij wiersza → sprawdź wszystkie pola → Wróć
+→ ten sam wiersz ponownie → Wróć → Dodaj przykład → otwórz nowy wpis.
+Następnie uruchom model i wyszukaj sekretariat: trzy wyniki, właściwe szczegóły,
+powrót i zmiana kart bez ponownego ładowania modelu.
+ZIP na listę 4: `./package-lab.ps1 -List 4`. Wynik: `submission/180078_lista4.zip`.
+Do Teams / Lista kontrolna 4 dołącz osobno `180078_lista4.docx` z prawdziwymi zrzutami.
 
 ## Uruchomienie na Windows
 
@@ -89,7 +107,8 @@ W przypadku archiwum `UkenSearch-Windows-x64.zip` rozpakuj cały plik ZIP i uruc
 2. Poczekaj na sprawdzenie SHA256 i załadowanie modelu. Gotowe wektory są już w aplikacji;
    materiały nie są indeksowane na telefonie ani w aplikacji Windows.
 3. Wpisz pytanie po polsku i kliknij **Szukaj**. Możesz użyć przycisku przykładowego pytania.
-4. Zobacz trzy fragmenty, źródła, podobieństwo cosinusowe i czas wyszukiwania.
+4. Zobacz trzy wyniki, podobieństwo cosinusowe i czas. Dotknij wiersza, aby zobaczyć
+   pełny fragment i otworzyć źródło.
 5. Po przygotowaniu można odłączyć internet. Model jest zapisany w danych aplikacji.
 
 Można również wybrać **Wczytaj plik** i wskazać oficjalny plik
@@ -104,7 +123,7 @@ To podpis developerski do demonstracji, nie publikacja w sklepie.
 Instalacja przez USB: `adb install -r <ścieżka-do-Signed.apk>`.
 Po instalacji użyj tych samych przycisków co na Windows. Pierwsze pobranie wymaga internetu.
 Model i dane nie są wysyłane do usługi AI. Link do źródła otwiera przeglądarkę i wymaga sieci.
-Wersja 0.4 ma wyższy numer pakietu i ten sam identyfikator/podpis developerski co 0.3;
+Wersja 0.5 ma wyższy numer pakietu i ten sam identyfikator/podpis developerski co 0.4;
 można zainstalować ją jako aktualizację, zachowując pobrany model w danych aplikacji.
 
 ## Przygotowanie bazy na PC
@@ -212,7 +231,7 @@ całej sieci w systemie.
 W tym małym zestawie top 1: **4/6**, top 3: **5/6**; nie jest to ogólny benchmark jakości.
 Zapytanie o wyjazd za granicę nie znalazło właściwego fragmentu w pierwszej trójce.
 
-17 kontroli sprawdza m.in. cosinus, pusty tekst, uszkodzony import modelu, zachowanie
+18 kontroli sprawdza m.in. cosinus, pusty tekst, uszkodzony import modelu, zachowanie
 kolejności dokumentów i wartości wektorów, odrzucenie niezgodnego modelu/wymiaru,
 uszkodzenia tekstów/wektorów, uciętego pakietu i zgodność dołączonej bazy z corpus.json.
 Parametr `--strict-quality` narzuca top 1 dla wszystkich pytań; bez niego test raportuje jakość,
@@ -220,14 +239,20 @@ ale błąd pobrania, obliczeń lub wektorów zawsze przerywa uruchomienie.
 Poprzednią wersję użytkownik uruchomił na Androidzie: zgłosił działający, szybki wyszukiwacz
 i powolne indeksowanie materiałów. W wersji 0.2 to indeksowanie przeniesiono na PC.
 Nowy APK wymaga sprawdzenia po aktualizacji na fizycznym telefonie.
-Wersja 0.4: kompilacje Windows i Android zakończone, podpis APK zweryfikowany.
-Testy logiki: 17/17; dodatkowe kontrole obejmują mapowanie numerów materiałów,
-nieprawidłowe parametry i rozróżnienie dwóch materiałów. Jakość modelu bez zmian.
-W interfejsie Windows sprawdzono wyszukiwanie, szczegóły materiałów 12 i 11,
-powrót po każdym przejściu, ochronę przed podwójnym otwarciem oraz kartę O aplikacji.
-Pytanie, wyniki i gotowy model pozostały dostępne po powrocie i zmianie karty.
-Powtórzone pytanie korzystało z pamięci podręcznej; jego czas nie jest pomiarem
-nowej inferencji. Zrzuty do karty pracy pochodzą z działającej aplikacji Windows.
+Wersja 0.5: kompilacje Windows i Android zakończone. Testy logiki: 18/18;
+sprawdzają też zachowanie pól korpusu, datę pakietu, odrębność wyniku od katalogu
+oraz brak fikcyjnego źródła, daty i embeddingu w przykładach lokalnych.
+Jakość prawdziwego modelu bez zmian. W UI Windows sprawdzono 12 materiałów,
+wszystkie pola szczegółów, ponowne wybranie tego samego wiersza i podwójne kliknięcie.
+Dodanie odświeża listę do 13 wpisów i pokazuje nowy przykład na początku; jego
+szczegóły prawidłowo sygnalizują brak oficjalnego źródła. Uruchomienie modelu: 1,3 s,
+pytanie o sekretariat: 285 ms, poprawny pierwszy wynik i trzy pozycje z ocenami.
+Zrzuty do karty pracy pochodzą z działającej aplikacji Windows.
 W wydaniu Android sprawdzono częściowy trimming i zachowanie QueryProperty oraz
-settera MaterialNumber w wynikowej bibliotece. Nie zastępuje to uruchomienia APK:
+settera Material w wynikowej bibliotece; podpis APK jest prawidłowy.
+Nie zastępuje to uruchomienia APK:
 nawigacja i systemowy przycisk Back na fizycznym telefonie pozostają do sprawdzenia.
+
+Dokumentacja użytych mechanizmów:
+[CollectionView i wybór](https://learn.microsoft.com/en-us/dotnet/maui/user-interface/controls/collectionview/selection?view=net-maui-10.0),
+[Shell i przekazywanie obiektu](https://learn.microsoft.com/en-us/dotnet/maui/fundamentals/shell/navigation?view=net-maui-10.0).

@@ -1,26 +1,14 @@
-using UkenSearch.Core;
+using UkenSearch.App.Models;
 
 namespace UkenSearch.App;
 
-[QueryProperty(nameof(MaterialNumber), "id")]
+[QueryProperty(nameof(Material), "Material")]
 public partial class MaterialDetailsPage : ContentPage
 {
-    private SourceFragment? _material;
-    // Shell supplies the parameter after construction. Element already defines Id.
-    public string MaterialNumber
+    // Shell supplies the whole selected object, including local examples.
+    public Material Material
     {
-        set
-        {
-            _material = MaterialCatalog.Find(value);
-            NumberLabel.Text = _material is null ? "Nieprawidłowy numer materiału"
-                : $"Numer materiału: {MaterialCatalog.NumberFor(_material.Id)}";
-            MaterialTitle.Text = _material?.Title ?? "Nie znaleziono materiału";
-            MaterialText.Text = _material?.Text ?? "Wróć do wyników i wybierz materiał z bieżącej bazy.";
-            SourceLabel.Text = _material?.SourceUrl ?? "";
-            SourceButton.IsVisible = _material is not null;
-            SnapshotLabel.Text = _material is null ? "" : $"Materiały z {Corpus.SnapshotDate}. Sprawdź aktualność u źródła.";
-            ErrorLabel.Text = "";
-        }
+        set => BindingContext = value;
     }
 
     public MaterialDetailsPage() => InitializeComponent();
@@ -36,8 +24,8 @@ public partial class MaterialDetailsPage : ContentPage
 
     private async void OnSourceClicked(object? sender, EventArgs e)
     {
-        if (_material is null) return;
-        try { await Browser.Default.OpenAsync(_material.SourceUrl, BrowserLaunchMode.External); }
+        if (BindingContext is not Material material || !material.HasSource) return;
+        try { await Browser.Default.OpenAsync(material.SourceUrl, BrowserLaunchMode.External); }
         catch (Exception ex) { ErrorLabel.Text = $"Nie udało się otworzyć źródła: {ex.Message}"; }
     }
 }

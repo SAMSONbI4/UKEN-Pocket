@@ -50,13 +50,22 @@ if (args.Contains("--unit"))
         return changed;
     }
     var documents = Corpus.Load();
-    Check(documents.All(d => UkenSearch.App.MaterialCatalog.Find(
-        UkenSearch.App.MaterialCatalog.NumberFor(d.Id).ToString(System.Globalization.CultureInfo.InvariantCulture)) == d),
-        "navigation number round-trips every material independently of ranking");
-    Check(new string?[] { null, "", "abc", "0", "-1", "13", "999999999999999999999" }
-        .All(x => UkenSearch.App.MaterialCatalog.Find(x) is null), "invalid navigation numbers rejected");
-    Check(UkenSearch.App.MaterialCatalog.NumberFor("sekretariat") != UkenSearch.App.MaterialCatalog.NumberFor("erasmus"),
-        "two result cards have distinct material numbers");
+    var library = UkenSearch.App.MaterialCatalog.CreateLibrary();
+    Check(library.Count == documents.Count && library.Select(x => x.Number).Distinct().Count() == documents.Count &&
+        library.Zip(documents).All(x => x.First.Id == x.Second.Id && x.First.Title == x.Second.Title &&
+            x.First.Text == x.Second.Text && x.First.SourceUrl == x.Second.SourceUrl),
+        "UI catalog preserves every corpus field and assigns distinct numbers");
+    Check(library.All(x => x.VerifiedOn?.ToString("yyyy-MM-dd") == Corpus.SnapshotDate &&
+        !string.IsNullOrWhiteSpace(x.Category) && x.HasSource && !x.HasSimilarity),
+        "catalog dates match snapshot and unsearched rows have no similarity");
+    var hitMaterial = UkenSearch.App.MaterialCatalog.FromFragment(documents[9], 0.83f);
+    Check(hitMaterial.Id == "sekretariat" && hitMaterial.Number == 10 && hitMaterial.Similarity == 0.83f &&
+        hitMaterial.HasSimilarity && !library[9].HasSimilarity,
+        "ranked result keeps identity and score without contaminating catalog");
+    var demo = UkenSearch.App.MaterialCatalog.CreateExample(13);
+    Check(demo.Id != UkenSearch.App.MaterialCatalog.CreateExample(14).Id && !demo.HasSource &&
+        demo.VerifiedOn is null && !demo.HasSimilarity && !documents.Any(x => x.Id == demo.Id),
+        "local examples have unique IDs and no fabricated source date or embedding");
     var vectors = documents.Select((_, i) => Enumerable.Range(0, EncoderSettings.Dimension)
         .Select(j => j == i ? 1f : 0f).ToArray()).ToArray();
     using var encoded = new MemoryStream();
