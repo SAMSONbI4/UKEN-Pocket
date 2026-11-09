@@ -1,0 +1,19 @@
+name: Improvement
+description: Propose one concrete improvement.
+title: 'feat: '
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Student or developer need
+      description: What should become easier or work better?
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Observable result
+      description: What would demonstrate that this improvement is complete?
+    validations:
+      required: true

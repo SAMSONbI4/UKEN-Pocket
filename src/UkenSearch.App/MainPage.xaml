@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:UkenSearch.App.ViewModels"
+             xmlns:models="clr-namespace:UkenSearch.App.Models"
+             x:Class="UkenSearch.App.MainPage" x:DataType="vm:SearchViewModel" Title="UKEN Search"
+             BackgroundColor="{AppThemeBinding Light={StaticResource UkenBackground}, Dark={StaticResource UkenBackgroundDark}}">
+    <!-- L04: CollectionView owns scrolling; existing search VM stays the context. -->
+    <Grid RowDefinitions="Auto,*,Auto" Padding="20" RowSpacing="16"
+          MaximumWidthRequest="900" HorizontalOptions="Fill">
+        <Grid Grid.Row="0" ColumnDefinitions="*,60" ColumnSpacing="12">
+            <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                <Label Text="UKEN Search" Style="{StaticResource UkenHeading}" FontSize="28" />
+                <Label Text="{Binding ListSummary}" Style="{StaticResource UkenCaption}" AutomationId="ListSummaryLabel" />
+            </VerticalStackLayout>
+            <Image Grid.Column="1" Source="uken_search.png" WidthRequest="60" HeightRequest="60"
+                   Aspect="AspectFit" SemanticProperties.Description="Budynek uczelni i lupa" />
+        </Grid>
+
+        <CollectionView Grid.Row="1" x:Name="MaterialsView" AutomationId="MaterialsCollection"
+                        ItemsSource="{Binding Results}" SelectionMode="Single"
+                        SelectionChanged="OnMaterialSelected">
+            <CollectionView.Header>
+              <VerticalStackLayout Spacing="12" Padding="0,0,0,12">
+                <Border Style="{StaticResource UkenCard}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Znajdź informację" Style="{StaticResource UkenHeading}" />
+                        <Label Text="Zapytaj własnymi słowami. Otrzymasz trzy fragmenty i linki do źródeł."
+                               Style="{StaticResource UkenCaption}" />
+                        <Editor Text="{Binding Query}" Placeholder="Np. gdzie jest sekretariat?"
+                                TextColor="{AppThemeBinding Light={StaticResource UkenInk}, Dark={StaticResource White}}"
+                                PlaceholderColor="{AppThemeBinding Light={StaticResource UkenMuted}, Dark={StaticResource UkenMutedDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource UkenBackground}, Dark={StaticResource UkenBackgroundDark}}"
+                                FontSize="15" MaxLength="500" AutoSize="TextChanges" MinimumHeightRequest="78"
+                                MaximumHeightRequest="150" AutomationId="QueryEditor" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Button Text="Uruchom model" Style="{StaticResource UkenButton}"
+                                    Command="{Binding InitializeCommand}" AutomationId="InitializeButton" />
+                            <Button Grid.Column="1" Text="Wczytaj plik" Style="{StaticResource UkenSecondaryButton}"
+                                    Command="{Binding ImportCommand}" AutomationId="ImportButton" />
+                        </Grid>
+                        <Label Text="Pierwsze pobranie: ok. 165 MB. Później wyszukiwanie działa offline."
+                               Style="{StaticResource UkenCaption}" />
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                                               WidthRequest="20" HeightRequest="20" />
+                            <Label Grid.Column="1" Text="{Binding Status}" Style="{StaticResource UkenCaption}"
+                                   AutomationId="StatusLabel" />
+                        </Grid>
+                        <Button Text="Anuluj operację" Style="{StaticResource UkenSecondaryButton}"
+                                Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="{Binding SearchSummary}" Style="{StaticResource UkenCaption}" />
+              </VerticalStackLayout>
+            </CollectionView.Header>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Material">
+                    <Border Style="{StaticResource UkenCard}" Padding="12" Margin="0,0,0,8">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding Title}" Style="{StaticResource UkenHeading}" FontSize="17" MaxLines="2" />
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Label Text="{Binding Category}" Style="{StaticResource UkenCaption}" />
+                                <Label Grid.Column="1" Text="{Binding Number, StringFormat='Nr {0:D2}'}" Style="{StaticResource UkenCaption}" />
+                            </Grid>
+                            <Label Text="{Binding Similarity, StringFormat='Podobieństwo: {0:F3} (nie pewność)'}"
+                                   IsVisible="{Binding HasSimilarity}" Style="{StaticResource UkenCaption}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.EmptyView>
+                <Label Text="Lista jest pusta. Wybierz Wszystkie materiały lub Dodaj przykład."
+                       Style="{StaticResource UkenBody}" Padding="16" AutomationId="EmptyListLabel" />
+            </CollectionView.EmptyView>
+            <CollectionView.Footer>
+              <VerticalStackLayout Spacing="8" Padding="0,8">
+                <Label Text="{Binding KnowledgeSummary}" Style="{StaticResource UkenCaption}" />
+                <Label Text="Podobieństwo nie jest pewnością odpowiedzi. Sprawdź źródło; prototyp pokazuje wyniki również dla pytań spoza bazy."
+                       Style="{StaticResource UkenCaption}" />
+              </VerticalStackLayout>
+            </CollectionView.Footer>
+        </CollectionView>
+
+        <Grid Grid.Row="2" RowDefinitions="Auto,Auto" ColumnDefinitions="*,*" ColumnSpacing="10" RowSpacing="8">
+            <Button Text="Szukaj" Style="{StaticResource UkenButton}" Command="{Binding SearchCommand}" AutomationId="SearchButton" />
+            <Button Grid.Column="1" Text="Przykład" Style="{StaticResource UkenSecondaryButton}" Command="{Binding ExampleCommand}" />
+            <Button Grid.Row="1" Text="Wszystkie materiały" Style="{StaticResource UkenSecondaryButton}"
+                    Clicked="OnShowAllClicked" IsEnabled="{Binding CanChangeList}" AutomationId="ShowAllButton" />
+            <Button Grid.Row="1" Grid.Column="1" Text="Dodaj przykład" Style="{StaticResource UkenButton}"
+                    Clicked="OnAddClicked" IsEnabled="{Binding CanChangeList}" AutomationId="AddExampleButton" />
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="UkenSearch.App.AboutPage" Title="O aplikacji"
+             BackgroundColor="{AppThemeBinding Light={StaticResource UkenBackground}, Dark={StaticResource UkenBackgroundDark}}">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="18" MaximumWidthRequest="900">
+            <Image Source="uken_search.png" WidthRequest="80" HeightRequest="80" HorizontalOptions="Start"
+                   SemanticProperties.Description="Budynek uczelni i lupa" />
+            <Label Text="UKEN Search" Style="{StaticResource UkenHeading}" FontSize="28" />
+            <Label x:Name="VersionLabel" Style="{StaticResource UkenCaption}" AutomationId="AppVersionLabel" />
+            <Border Style="{StaticResource UkenCard}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Informacje uczelni pod ręką" Style="{StaticResource UkenHeading}" />
+                    <Label Text="Aplikacja pomaga studentom UKEN znajdować informacje organizacyjne w lokalnej bazie materiałów uczelni." Style="{StaticResource UkenBody}" />
+                    <Label Text="Autor: Mykola Pozniakov" Style="{StaticResource UkenBody}" />
+                    <Label Text="Nr albumu: 180078 · grupa 3" Style="{StaticResource UkenCaption}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource UkenCard}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Jak działa wyszukiwanie" Style="{StaticResource UkenHeading}" />
+                    <Label Text="EmbeddingGemma 2 porównuje znaczenie pytania z gotowymi wektorami materiałów. Wyniki to zapisane fragmenty i linki do źródeł." Style="{StaticResource UkenBody}" />
+                    <Label Text="Po przygotowaniu modelu wyszukiwanie działa offline. Otwarcie strony źródłowej wymaga internetu." Style="{StaticResource UkenBody}" />
+                    <Label x:Name="SnapshotLabel" Style="{StaticResource UkenCaption}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

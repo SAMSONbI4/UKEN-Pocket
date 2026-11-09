@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="UkenSearch.App.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:UkenSearch.App"
+    Title="UKEN Search" FlyoutBehavior="Disabled"
+    Shell.BackgroundColor="{AppThemeBinding Light={StaticResource UkenSurface}, Dark={StaticResource UkenSurfaceDark}}"
+    Shell.ForegroundColor="{AppThemeBinding Light={StaticResource UkenInk}, Dark={StaticResource White}}"
+    Shell.TitleColor="{AppThemeBinding Light={StaticResource UkenInk}, Dark={StaticResource White}}"
+    Shell.TabBarBackgroundColor="{AppThemeBinding Light={StaticResource UkenSurface}, Dark={StaticResource UkenSurfaceDark}}"
+    Shell.TabBarTitleColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+    Shell.TabBarUnselectedColor="{AppThemeBinding Light={StaticResource UkenMuted}, Dark={StaticResource UkenMutedDark}}">
+    <TabBar>
+        <ShellContent Title="Szukaj" Route="szukaj" Icon="search_tab.png"
+                      ContentTemplate="{DataTemplate local:MainPage}" />
+        <ShellContent Title="O aplikacji" Route="oaplikacji" Icon="about_tab.png"
+                      ContentTemplate="{DataTemplate local:AboutPage}" />
+    </TabBar>
+</Shell>

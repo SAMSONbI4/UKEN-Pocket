@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/UkenSearch.Core/UkenSearch.Core.csproj" />
+  <Project Path="src/UkenSearch.App/UkenSearch.App.csproj" />
+  <Project Path="src/UkenSearch.Check/UkenSearch.Check.csproj" />
+  <Project Path="src/UkenSearch.Prepare/UkenSearch.Prepare.csproj" />
+</Solution>
