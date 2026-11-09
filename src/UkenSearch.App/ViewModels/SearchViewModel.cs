@@ -103,15 +103,23 @@ public sealed class SearchViewModel : INotifyPropertyChanged
 
 public sealed class ResultItem
 {
+    public int MaterialNumber { get; }
     public string Title { get; }
     public string Text { get; }
     public string SourceUrl { get; }
     public string ScoreLabel { get; }
     public ICommand OpenSourceCommand { get; }
+    public ICommand OpenDetailsCommand { get; }
     public ResultItem(SearchHit hit, Action<string> reportError)
     {
+        MaterialNumber = MaterialCatalog.NumberFor(hit.Fragment.Id);
         Title = hit.Fragment.Title; Text = hit.Fragment.Text; SourceUrl = hit.Fragment.SourceUrl;
         ScoreLabel = $"Podobieństwo cosinusowe: {hit.Similarity:F3} (nie procent pewności)";
+        OpenDetailsCommand = new Command(async () =>
+        {
+            try { await ((AppShell)Shell.Current).OpenMaterialAsync(MaterialNumber); }
+            catch (Exception ex) { reportError($"Nie udało się otworzyć szczegółów: {ex.Message}"); }
+        });
         OpenSourceCommand = new Command(async () =>
         {
             try { await Browser.Default.OpenAsync(SourceUrl, BrowserLaunchMode.External); }

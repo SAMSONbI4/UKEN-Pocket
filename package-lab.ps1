@@ -1,4 +1,4 @@
-param([string]$Album = '180078')
+param([string]$Album = '180078', [ValidateRange(2,99)][int]$List = 2)
 $ErrorActionPreference = 'Stop'
 if ($Album -notmatch '^\d+$') { throw 'Album must contain digits only.' }
 $root = [IO.Path]::GetFullPath($PSScriptRoot)
@@ -22,7 +22,7 @@ foreach ($relative in $files) {
 }
 $destination = Join-Path $root 'submission'
 [void][IO.Directory]::CreateDirectory($destination)
-$output = Join-Path $destination ($Album + '_lista2.zip')
+$output = Join-Path $destination ($Album + '_lista' + $List + '.zip')
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $stream = [IO.File]::Open($output, [IO.FileMode]::Create)
 $archive = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Create)

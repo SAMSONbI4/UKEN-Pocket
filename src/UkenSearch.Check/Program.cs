@@ -50,6 +50,13 @@ if (args.Contains("--unit"))
         return changed;
     }
     var documents = Corpus.Load();
+    Check(documents.All(d => UkenSearch.App.MaterialCatalog.Find(
+        UkenSearch.App.MaterialCatalog.NumberFor(d.Id).ToString(System.Globalization.CultureInfo.InvariantCulture)) == d),
+        "navigation number round-trips every material independently of ranking");
+    Check(new string?[] { null, "", "abc", "0", "-1", "13", "999999999999999999999" }
+        .All(x => UkenSearch.App.MaterialCatalog.Find(x) is null), "invalid navigation numbers rejected");
+    Check(UkenSearch.App.MaterialCatalog.NumberFor("sekretariat") != UkenSearch.App.MaterialCatalog.NumberFor("erasmus"),
+        "two result cards have distinct material numbers");
     var vectors = documents.Select((_, i) => Enumerable.Range(0, EncoderSettings.Dimension)
         .Select(j => j == i ? 1f : 0f).ToArray()).ToArray();
     using var encoded = new MemoryStream();

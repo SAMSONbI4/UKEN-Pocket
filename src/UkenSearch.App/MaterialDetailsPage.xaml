@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="UkenSearch.App.MaterialDetailsPage" Title="Szczegóły materiału"
+             BackgroundColor="{AppThemeBinding Light={StaticResource UkenBackground}, Dark={StaticResource UkenBackgroundDark}}">
+    <Grid RowDefinitions="*,Auto" Padding="20" RowSpacing="16" MaximumWidthRequest="900">
+        <ScrollView>
+            <VerticalStackLayout Spacing="16">
+                <Label Text="Szczegóły materiału" Style="{StaticResource UkenHeading}" FontSize="26" />
+                <Border Style="{StaticResource UkenCard}">
+                    <VerticalStackLayout Spacing="14">
+                        <Label x:Name="NumberLabel" Text="Brak numeru materiału" Style="{StaticResource UkenCaption}" AutomationId="MaterialNumberLabel" />
+                        <Label x:Name="MaterialTitle" Text="Nie znaleziono materiału" Style="{StaticResource UkenHeading}" />
+                        <Label x:Name="MaterialText" Text="Wróć do wyników i wybierz materiał." Style="{StaticResource UkenBody}" />
+                        <Label x:Name="SourceLabel" Style="{StaticResource UkenCaption}" LineBreakMode="CharacterWrap" />
+                        <Button x:Name="SourceButton" Text="Otwórz źródło" IsVisible="False"
+                                Style="{StaticResource UkenSecondaryButton}" Clicked="OnSourceClicked" />
+                    </VerticalStackLayout>
+                </Border>
+                <Label x:Name="SnapshotLabel" Style="{StaticResource UkenCaption}" />
+                <Label x:Name="ErrorLabel" Style="{StaticResource UkenCaption}" />
+            </VerticalStackLayout>
+        </ScrollView>
+        <Button Grid.Row="1" x:Name="BackButton" Text="Wróć" Style="{StaticResource UkenButton}"
+                Clicked="OnBackClicked" AutomationId="BackToResultsButton" />
+    </Grid>
+</ContentPage>

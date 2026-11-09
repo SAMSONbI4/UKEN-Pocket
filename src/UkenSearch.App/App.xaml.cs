@@ -11,6 +11,6 @@ public partial class App : Application
 
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
-		return new Window(new MainPage()) { Title = "UKEN Search — prototyp", Width = 850, Height = 850 };
+		return new Window(new AppShell()) { Title = "UKEN Search — prototyp", Width = 850, Height = 850 };
 	}
 }

@@ -3,7 +3,7 @@
 Autor: **Mykola Pozniakov**, nr albumu **180078**, grupa **3**.
 Kontakt uczelniany: s180078@student.uken.krakow.pl.
 
-Wersja 0.3 aplikacji w C#/.NET MAUI dla Windows x64 i Android ARM64.
+Wersja 0.4 aplikacji w C#/.NET MAUI dla Windows x64 i Android ARM64.
 PC przygotowuje bazę: teksty UKEN, źródła i wektory EmbeddingGemma 2 **Text 270M**.
 Plik `knowledge.uken` jest dołączany do APK i aplikacji Windows podczas kompilacji.
 Urządzenie wczytuje gotową bazę; model na urządzeniu oblicza tylko wektor pytania.
@@ -48,6 +48,35 @@ i etap strony głównej. Archiwum do zajęć tworzy `./package-lab.ps1`:
 `submission/180078_lista2.zip` zawiera rozwiązania, źródła i `.git`, bez modelu,
 SDK, `bin`, `obj` i gotowych publikacji. Kartę Word należy dołączyć jako osobny plik.
 
+## Nawigacja i lista 3
+
+`App.CreateWindow` uruchamia `AppShell`. Dwie karty to **Szukaj** (zachowana
+MainPage) i **O aplikacji** (AboutPage). Każda ma tytuł, trasę i lokalną ikonę SVG.
+AboutPage pokazuje wersję z AppInfo, autora i cel aplikacji w stylach z listy 2.
+
+Po wyszukaniu kliknij **Szczegóły** na dowolnym wyniku. Trasa
+`MaterialDetailsPage?id=10` otwiera materiał numer 10. `[QueryProperty]` przekazuje
+`id` do właściwości `MaterialNumber`; nazwa nie koliduje z odziedziczonym `Element.Id`.
+W szczegółach są numer, tytuł, zapisany tekst, źródło i **Wróć**. Powrót używa
+`GoToAsync("..")`. Trasę szczegółów rejestrujemy w C#; trasy kart są w AppShell.xaml.
+
+MaterialCatalog przypisuje numery według kolejności bieżącego corpus.json: np.
+sekretariat = 10, mobilność = 12. Numer nie zależy od miejsca w rankingu.
+Istniejące tekstowe identyfikatory i knowledge.uken nie zmieniają się. Numery służą
+nawigacji w tej wersji bazy; nie są trwałymi identyfikatorami między aktualizacjami.
+Nieprawidłowy numer daje komunikat z możliwością powrotu. Wspólna blokada zapobiega
+otwarciu kilku stron po szybkich dotknięciach różnych wyników.
+
+Shell zachowuje stronę Szukaj wraz z pytaniem, wynikami i instancją modelu.
+Pozostałe strony nie tworzą SemanticSearch. Dla używanego przez L03 QueryProperty
+ustawiono częściowy trimming (`TrimMode=partial`), bez NativeAOT.
+
+Przykład pokazu: uruchom model → wyszukaj sekretariat → otwórz pierwszy wynik
+(numer 10) → Wróć → otwórz drugi wynik (numer 12) → Wróć → O aplikacji → Szukaj.
+Pytanie i wyniki powinny zostać na ekranie bez ponownego uruchomienia modelu.
+ZIP na listę 3: `./package-lab.ps1 -List 3`. Wynik: `submission/180078_lista3.zip`.
+Do Teams / Lista kontrolna 3 dołącz osobno `180078_lista3.docx` z prawdziwymi zrzutami.
+
 ## Uruchomienie na Windows
 
 Uruchom `Start-Windows.bat` po zbudowaniu aplikacji. Gotowy program znajduje się w
@@ -75,7 +104,7 @@ To podpis developerski do demonstracji, nie publikacja w sklepie.
 Instalacja przez USB: `adb install -r <ścieżka-do-Signed.apk>`.
 Po instalacji użyj tych samych przycisków co na Windows. Pierwsze pobranie wymaga internetu.
 Model i dane nie są wysyłane do usługi AI. Link do źródła otwiera przeglądarkę i wymaga sieci.
-Wersja 0.3 ma wyższy numer pakietu i ten sam identyfikator/podpis developerski co 0.2;
+Wersja 0.4 ma wyższy numer pakietu i ten sam identyfikator/podpis developerski co 0.3;
 można zainstalować ją jako aktualizację, zachowując pobrany model w danych aplikacji.
 
 ## Przygotowanie bazy na PC
@@ -131,8 +160,9 @@ Aktualny zakres wieloplatformowy to Windows i Android; iOS/macOS nie są skonfig
 
 ## Struktura
 
-- `UkenSearch.App`: jeden prosty widok XAML, model widoku i polecenia; postęp, anulowanie,
-  import modelu i linki do źródeł. MVVM bez dodatkowej biblioteki.
+- `UkenSearch.App`: trzy strony XAML, nawigacja Shell, katalog numerów, model widoku
+  wyszukiwania i polecenia; postęp, anulowanie, import modelu i linki do źródeł.
+  MVVM wyszukiwania bez dodatkowej biblioteki; obsługa szczegółów w code-behind.
 - `UkenSearch.Core/ModelFile.cs`: pobieranie/import do `.part`, weryfikacja rozmiaru i SHA256,
   następnie podmiana pliku. Przerwane lub uszkodzone pobranie nie jest używane do inferencji.
 - `UkenSearch.Core/SemanticSearch.cs`: lokalny encoder, prefiksy wyszukiwania/dokumentu,
@@ -182,7 +212,7 @@ całej sieci w systemie.
 W tym małym zestawie top 1: **4/6**, top 3: **5/6**; nie jest to ogólny benchmark jakości.
 Zapytanie o wyjazd za granicę nie znalazło właściwego fragmentu w pierwszej trójce.
 
-14 kontroli sprawdza m.in. cosinus, pusty tekst, uszkodzony import modelu, zachowanie
+17 kontroli sprawdza m.in. cosinus, pusty tekst, uszkodzony import modelu, zachowanie
 kolejności dokumentów i wartości wektorów, odrzucenie niezgodnego modelu/wymiaru,
 uszkodzenia tekstów/wektorów, uciętego pakietu i zgodność dołączonej bazy z corpus.json.
 Parametr `--strict-quality` narzuca top 1 dla wszystkich pytań; bez niego test raportuje jakość,
@@ -190,8 +220,14 @@ ale błąd pobrania, obliczeń lub wektorów zawsze przerywa uruchomienie.
 Poprzednią wersję użytkownik uruchomił na Androidzie: zgłosił działający, szybki wyszukiwacz
 i powolne indeksowanie materiałów. W wersji 0.2 to indeksowanie przeniesiono na PC.
 Nowy APK wymaga sprawdzenia po aktualizacji na fizycznym telefonie.
-Wersja 0.3: kompilacje Windows i Android zakończone, podpis APK zweryfikowany.
-W interfejsie Windows uruchomiono model i wykonano zapytanie o sekretariat:
-prawidłowy pierwszy wynik, 253 ms. Testy logiki: 14/14; jakość kontrolna bez zmian.
-Nowy wygląd sprawdzono w systemowym ciemnym motywie Windows. Walidacja tej wersji
-na fizycznym telefonie pozostaje do wykonania.
+Wersja 0.4: kompilacje Windows i Android zakończone, podpis APK zweryfikowany.
+Testy logiki: 17/17; dodatkowe kontrole obejmują mapowanie numerów materiałów,
+nieprawidłowe parametry i rozróżnienie dwóch materiałów. Jakość modelu bez zmian.
+W interfejsie Windows sprawdzono wyszukiwanie, szczegóły materiałów 12 i 11,
+powrót po każdym przejściu, ochronę przed podwójnym otwarciem oraz kartę O aplikacji.
+Pytanie, wyniki i gotowy model pozostały dostępne po powrocie i zmianie karty.
+Powtórzone pytanie korzystało z pamięci podręcznej; jego czas nie jest pomiarem
+nowej inferencji. Zrzuty do karty pracy pochodzą z działającej aplikacji Windows.
+W wydaniu Android sprawdzono częściowy trimming i zachowanie QueryProperty oraz
+settera MaterialNumber w wynikowej bibliotece. Nie zastępuje to uruchomienia APK:
+nawigacja i systemowy przycisk Back na fizycznym telefonie pozostają do sprawdzenia.

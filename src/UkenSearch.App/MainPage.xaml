@@ -69,7 +69,10 @@
                                     <Label Text="{Binding Text}" Style="{StaticResource UkenBody}" />
                                     <Label Text="{Binding ScoreLabel}" Style="{StaticResource UkenCaption}" />
                                     <Label Text="{Binding SourceUrl}" Style="{StaticResource UkenCaption}" LineBreakMode="CharacterWrap" />
-                                    <Button Text="Otwórz źródło" Style="{StaticResource UkenSecondaryButton}" Command="{Binding OpenSourceCommand}" />
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                        <Button Text="Szczegóły" Style="{StaticResource UkenButton}" Command="{Binding OpenDetailsCommand}" />
+                                        <Button Grid.Column="1" Text="Otwórz źródło" Style="{StaticResource UkenSecondaryButton}" Command="{Binding OpenSourceCommand}" />
+                                    </Grid>
                                 </VerticalStackLayout>
                             </Border>
                         </DataTemplate>
