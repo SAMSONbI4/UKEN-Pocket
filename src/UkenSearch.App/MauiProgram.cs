@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
+using UkenSearch.App.ViewModels;
 
 namespace UkenSearch.App;
 
@@ -14,6 +15,11 @@ public static class MauiProgram
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 			});
+
+        builder.Services.AddSingleton<SearchViewModel>();
+        builder.Services.AddSingleton<MainPage>();
+        builder.Services.AddTransient<MaterialDetailsViewModel>();
+        builder.Services.AddTransient<MaterialDetailsPage>();
 
 #if DEBUG
 		builder.Logging.AddDebug();

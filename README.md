@@ -23,6 +23,7 @@ stored source text and a link to the university page.
 - Search in Polish using a local query embedding and cosine similarity.
 - Read the complete material, source URL, category and snapshot date.
 - Navigate between search, details and About while keeping the model loaded.
+- Add temporary example materials and see the list count update through MVVM commands.
 - Load document vectors prepared on a PC; the phone only encodes the question.
 - Download the model once or import it from a file, with size and SHA256 checks.
 

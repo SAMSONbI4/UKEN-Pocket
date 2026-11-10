@@ -7,6 +7,25 @@ User-visible changes are recorded here. Prototype versions use `0.x`; Git tags u
 
 No application changes yet.
 
+## 0.6.0 — 2026-11-10
+
+### Changed
+
+- Moved catalog, detail navigation, back and source-link actions into generated MVVM commands.
+- Adopted CommunityToolkit.Mvvm 8.4.2 with dependency-injected list and detail ViewModels.
+- Made the material counter an observable property that tracks additions and search results.
+- Reduced both page code-behind files to constructors; details receive the full object through IQueryAttributable.
+
+### Preserved
+
+- .NET 10, local EmbeddingGemma search and the unchanged PC-prepared knowledge package.
+- Search state, repeated material opening, local examples and scroll-to-item behavior.
+
+### Known limitations
+
+- Android compilation is checked; this version still needs a physical-device smoke test.
+- The existing static-corpus and search-quality limitations remain.
+
 ## 0.5.0 — 2026-11-09
 
 ### Added
