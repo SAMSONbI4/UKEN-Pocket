@@ -11,9 +11,9 @@
     <Nullable>enable</Nullable>
     <ApplicationTitle>UKEN Search</ApplicationTitle>
     <ApplicationId>pl.uken.prototype.search</ApplicationId>
-    <ApplicationDisplayVersion>0.5</ApplicationDisplayVersion>
-    <ApplicationVersion>5</ApplicationVersion>
-    <!-- L03 uses QueryProperty reflection; retain partial trimming (no NativeAOT). -->
+    <ApplicationDisplayVersion>0.6</ApplicationDisplayVersion>
+    <ApplicationVersion>6</ApplicationVersion>
+    <!-- Keep the established partial-trimming configuration; NativeAOT is not enabled. -->
     <TrimMode>partial</TrimMode>
     <WindowsPackageType>None</WindowsPackageType>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">26.0</SupportedOSPlatformVersion>
@@ -38,6 +38,7 @@
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.0" />
     <PackageReference Include="Microsoft.Maui.Essentials" Version="10.0.0" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <!-- The pure C# Gemma encoder never calls ML.NET's native training components. -->
     <PackageReference Include="Microsoft.ML" Version="5.0.0" ExcludeAssets="native" />
     <ProjectReference Include="../UkenSearch.Core/UkenSearch.Core.csproj" />

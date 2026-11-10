@@ -36,5 +36,10 @@ MIT; runtime notices remain in the generated distribution.
 MessagePack 3.1.12 — MIT
 https://github.com/MessagePack-CSharp/MessagePack-CSharp
 
+CommunityToolkit.Mvvm 8.4.2 — MIT
+Copyright (c) .NET Foundation and Contributors
+https://github.com/CommunityToolkit/dotnet
+The MIT License text above applies to this dependency as well.
+
 Full package dependency versions and license expressions are in the NuGet
 package metadata and project.assets.json produced on restore.

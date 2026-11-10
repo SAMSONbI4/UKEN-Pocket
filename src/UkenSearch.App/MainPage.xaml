@@ -3,23 +3,24 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:UkenSearch.App.ViewModels"
              xmlns:models="clr-namespace:UkenSearch.App.Models"
+             xmlns:behaviors="clr-namespace:UkenSearch.App.Behaviors"
              x:Class="UkenSearch.App.MainPage" x:DataType="vm:SearchViewModel" Title="UKEN Search"
              BackgroundColor="{AppThemeBinding Light={StaticResource UkenBackground}, Dark={StaticResource UkenBackgroundDark}}">
-    <!-- L04: CollectionView owns scrolling; existing search VM stays the context. -->
+    <!-- The CollectionView owns scrolling; all actions are ViewModel commands. -->
     <Grid RowDefinitions="Auto,*,Auto" Padding="20" RowSpacing="16"
           MaximumWidthRequest="900" HorizontalOptions="Fill">
         <Grid Grid.Row="0" ColumnDefinitions="*,60" ColumnSpacing="12">
             <VerticalStackLayout Spacing="3" VerticalOptions="Center">
                 <Label Text="UKEN Search" Style="{StaticResource UkenHeading}" FontSize="28" />
-                <Label Text="{Binding ListSummary}" Style="{StaticResource UkenCaption}" AutomationId="ListSummaryLabel" />
+                <Label Text="{Binding MaterialCount, StringFormat='Na liście: {0} • dotknij materiału, aby otworzyć szczegóły'}" Style="{StaticResource UkenCaption}" AutomationId="ListSummaryLabel" />
             </VerticalStackLayout>
             <Image Grid.Column="1" Source="uken_search.png" WidthRequest="60" HeightRequest="60"
                    Aspect="AspectFit" SemanticProperties.Description="Budynek uczelni i lupa" />
         </Grid>
 
         <CollectionView Grid.Row="1" x:Name="MaterialsView" AutomationId="MaterialsCollection"
-                        ItemsSource="{Binding Results}" SelectionMode="Single"
-                        SelectionChanged="OnMaterialSelected">
+                        ItemsSource="{Binding Results}"
+                        behaviors:CollectionViewScroll.ToStartRequest="{Binding ScrollToStartRequest}">
             <CollectionView.Header>
               <VerticalStackLayout Spacing="12" Padding="0,0,0,12">
                 <Border Style="{StaticResource UkenCard}">
@@ -58,6 +59,11 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:Material">
                     <Border Style="{StaticResource UkenCard}" Padding="12" Margin="0,0,0,8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding OpenMaterialCommand, Source={RelativeSource AncestorType={x:Type vm:SearchViewModel}}, x:DataType=vm:SearchViewModel}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
                         <VerticalStackLayout Spacing="4">
                             <Label Text="{Binding Title}" Style="{StaticResource UkenHeading}" FontSize="17" MaxLines="2" />
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
@@ -87,9 +93,9 @@
             <Button Text="Szukaj" Style="{StaticResource UkenButton}" Command="{Binding SearchCommand}" AutomationId="SearchButton" />
             <Button Grid.Column="1" Text="Przykład" Style="{StaticResource UkenSecondaryButton}" Command="{Binding ExampleCommand}" />
             <Button Grid.Row="1" Text="Wszystkie materiały" Style="{StaticResource UkenSecondaryButton}"
-                    Clicked="OnShowAllClicked" IsEnabled="{Binding CanChangeList}" AutomationId="ShowAllButton" />
+                    Command="{Binding ShowAllMaterialsCommand}" AutomationId="ShowAllButton" />
             <Button Grid.Row="1" Grid.Column="1" Text="Dodaj przykład" Style="{StaticResource UkenButton}"
-                    Clicked="OnAddClicked" IsEnabled="{Binding CanChangeList}" AutomationId="AddExampleButton" />
+                    Command="{Binding AddExampleCommand}" AutomationId="AddExampleButton" />
         </Grid>
     </Grid>
 </ContentPage>

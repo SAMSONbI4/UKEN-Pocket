@@ -6,7 +6,7 @@ Polecenia uruchamiaj z głównego katalogu repozytorium, nie z docs/.
 Autor: **Mykola Pozniakov**, nr albumu **180078**, grupa **3**.
 Kontakt uczelniany: s180078@student.uken.krakow.pl.
 
-Wersja 0.5 aplikacji w C#/.NET MAUI dla Windows x64 i Android ARM64.
+Wersja 0.6 aplikacji w C#/.NET MAUI dla Windows x64 i Android ARM64.
 PC przygotowuje bazę: teksty UKEN, źródła i wektory EmbeddingGemma 2 **Text 270M**.
 Plik `knowledge.uken` jest dołączany do APK i aplikacji Windows podczas kompilacji.
 Urządzenie wczytuje gotową bazę; model na urządzeniu oblicza tylko wektor pytania.
@@ -64,16 +64,16 @@ AboutPage pokazuje wersję z AppInfo, autora i cel aplikacji w stylach z listy 2
 Przed uruchomieniem modelu lista pokazuje **12 materiałów**. Kolekcja
 `ObservableCollection<Material>` jest w istniejącym SearchViewModel, który pozostaje
 BindingContext strony; nie cofamy działającego MVVM do `BindingContext = this`.
-`x:DataType` strony to SearchViewModel, a DataTemplate i szczegółów to Material.
+`x:DataType` strony to SearchViewModel, DataTemplate ma typ Material, a strona szczegółów MaterialDetailsViewModel.
 Każdy wiersz pokazuje związane tytuł, kategorię, numer oraz wynik podobieństwa,
 jeśli pochodzi z wyszukiwania. EmptyView opisuje pustą listę.
 
-Dotknięcie wiersza wywołuje SelectionChanged i przekazuje **cały obiekt** w
-`ShellNavigationQueryParameters["Material"]`. `[QueryProperty]` odbiera go do
-właściwości Material i ustawia BindingContext szczegółów. Wszystkie osiem pól
-widać przez Binding; datę i liczby formatuje StringFormat. Dawne `?id=...` usunięto.
-Po przejściu zaznaczenie jest zerowane w finally, więc ten sam wiersz można wybrać
-ponownie po powrocie. **Wróć** nadal używa `GoToAsync("..")`.
+Dotknięcie karty wywołuje OpenMaterialCommand przez RelativeSource do SearchViewModel.
+Parametr `{Binding .}` przekazuje **cały obiekt** do ShellNavigationQueryParameters["Material"].
+MaterialDetailsViewModel odbiera go przez IQueryAttributable i ustawia wygenerowaną
+właściwość Material. Szczegóły używają np. `{Binding Material.Title}`.
+Wszystkie osiem pól widać przez Binding; datę i liczby formatuje StringFormat.
+Nie ma SelectionChanged ani zerowania zaznaczenia. **Wróć** to BackCommand z GoToAsync("..").
 
 MaterialCatalog przypisuje numery według kolejności bieżącego corpus.json: np.
 sekretariat = 10, mobilność = 12. Numer nie zależy od miejsca w rankingu.
@@ -88,8 +88,8 @@ aplikacji. Nie zmienia bazy UKEN i nie jest przeszukiwany przez Gemma.
 **Wszystkie materiały** przywraca katalog wraz z przykładami po wyszukaniu.
 
 Shell zachowuje stronę Szukaj wraz z pytaniem, wynikami i instancją modelu.
-Pozostałe strony nie tworzą SemanticSearch. Dla używanego przez L03/L04 QueryProperty
-ustawiono częściowy trimming (`TrimMode=partial`), bez NativeAOT.
+Pozostałe strony nie tworzą SemanticSearch. L05 zastąpiła QueryProperty przez
+IQueryAttributable. Zachowano częściowy trimming (`TrimMode=partial`), bez NativeAOT.
 
 Pokaz L04: Wszystkie materiały → dotknij wiersza → sprawdź wszystkie pola → Wróć
 → ten sam wiersz ponownie → Wróć → Dodaj przykład → otwórz nowy wpis.
@@ -97,6 +97,37 @@ Następnie uruchom model i wyszukaj sekretariat: trzy wyniki, właściwe szczeg�
 powrót i zmiana kart bez ponownego ładowania modelu.
 ZIP na listę 4: `./package-lab.ps1 -List 4`. Wynik: `submission/180078_lista4.zip`.
 Do Teams / Lista kontrolna 4 dołącz osobno `180078_lista4.docx` z prawdziwymi zrzutami.
+
+## MVVM — lista kontrolna 5
+
+Pakiet **CommunityToolkit.Mvvm 8.4.2**. Oba ViewModele są `public partial`
+i dziedziczą po ObservableObject. `[ObservableProperty] private int _materialCount`
+generuje właściwość MaterialCount; CollectionChanged przypisuje do niej Results.Count.
+Nagłówek ma Binding do tej właściwości: 12 na starcie, 13 po Dodaj przykład,
+3 po wyszukaniu. UI dostaje powiadomienie PropertyChanged bez ręcznego odświeżania.
+
+`[RelayCommand]` generuje polecenia dodawania, katalogu, wyszukiwania, otwierania
+szczegółów, powrotu i źródła. CanExecute blokuje operacje kolidujące z pracą modelu.
+Operacje asynchroniczne nie uruchamiają drugiej kopii tego samego polecenia.
+
+MauiProgram rejestruje SearchViewModel i MainPage jako **singleton**, a
+MaterialDetailsViewModel i MaterialDetailsPage jako **transient**. Code-behind obu
+stron zawiera tylko konstruktor: InitializeComponent i BindingContext = viewModel.
+Przewijanie jest małym zachowaniem widoku CollectionViewScroll; ViewModel nie
+przechowuje kontrolki. Przy pierwszym uruchomieniu pole pytania pozostaje widoczne.
+
+Pokaz L05: uruchom aplikację → licznik 12 → Dodaj przykład → licznik 13 →
+dotknij nowego wpisu → Wróć → dotknij go ponownie. Pokaż MainPage.xaml.cs,
+MaterialCount w SearchViewModel i cztery rejestracje DI w MauiProgram.cs.
+Następnie pokaż działający model i zachowanie wyników po zmianie kart.
+
+ZIP: `./package-lab.ps1 -List 5`, wynik `submission/180078_lista5.zip` z `.git`.
+Do Teams / Lista kontrolna 5 dołącz ZIP i osobno wypełnioną kartę `180078_lista5.docx`.
+Ostatni checkbox łączy commit i wysłanie do Teams: zaznacz go dopiero po wysłaniu.
+Przykłady nadal znikają po zamknięciu aplikacji; SQLite należy do następnego etapu.
+
+Ostrzeżenia MVVMTK0045 (pola ObservableProperty na Windows) i XC0025 (RelativeSource)
+są opisane w karcie L05. Projekt nie korzysta z NativeAOT. Nie są to błędy kompilacji.
 
 ## Uruchomienie na Windows
 
