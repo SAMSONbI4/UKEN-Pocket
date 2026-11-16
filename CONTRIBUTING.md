@@ -34,7 +34,7 @@ Commands run from the repository root in PowerShell.
 git diff --check
 ```
 
-`Unit` runs 18 executable checks without the 165 MB model. A failure returns a nonzero
+`Unit` runs 26 executable checks without the 165 MB model. A failure returns a nonzero
 exit code. It is a console check runner, not a `dotnet test` project.
 
 For app changes, build the affected platforms:

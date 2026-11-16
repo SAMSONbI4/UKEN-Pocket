@@ -7,6 +7,26 @@ User-visible changes are recorded here. Prototype versions use `0.x`; Git tags u
 
 No application changes yet.
 
+## 0.7.0 — 2026-11-16
+
+### Added
+
+- SQLite catalog service injected into the list and details ViewModels.
+- Persistent local examples, deletion confirmation and automatic refresh on appearing.
+- Eight database checks covering concurrent initialization, insert/update/delete, reopen,
+  empty catalogs, example numbering and filtering deleted search results.
+
+### Preserved
+
+- .NET 10, local Gemma encoder, PC-prepared vectors and search state during navigation.
+- Stable corpus IDs, separate from the new integer SQLite primary key.
+
+### Known limitations
+
+- The lab's pinned SQLite native dependency reports NU1903; see README for the advisory.
+- Added examples are not embedded. Live ingestion and automatic corpus merging remain future work.
+- Android compiles; persistence on a physical phone still needs a smoke test.
+
 ## 0.6.0 — 2026-11-10
 
 ### Changed

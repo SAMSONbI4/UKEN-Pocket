@@ -3,6 +3,7 @@ using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UkenSearch.App.Models;
+using UkenSearch.App.Services;
 using UkenSearch.Core;
 
 namespace UkenSearch.App.ViewModels;
@@ -10,6 +11,7 @@ namespace UkenSearch.App.ViewModels;
 public sealed partial class SearchViewModel : ObservableObject
 {
     private readonly SemanticSearch _search = new();
+    private readonly MaterialDatabase _database;
     private CancellationTokenSource? _operation;
     private readonly string _modelPath = Path.Combine(FileSystem.AppDataDirectory, "models", ModelFile.Name);
     [ObservableProperty]
@@ -26,7 +28,8 @@ public sealed partial class SearchViewModel : ObservableObject
     [ObservableProperty]
     private int _scrollToStartRequest;
     private int _example;
-    private readonly List<Material> _library = MaterialCatalog.CreateLibrary();
+    private SearchResponse? _lastSearch;
+    private bool _showingSearchResults;
     public ObservableCollection<Material> Results { get; } = [];
     public bool CanChangeList => !IsBusy;
     private bool CanInitialize => !IsBusy && !_search.IsReady;
@@ -35,11 +38,14 @@ public sealed partial class SearchViewModel : ObservableObject
         ? $"{_search.Documents.Count} fragmentów UKEN • materiały z {_search.SnapshotDate} • wektory przygotowane na PC. Wyniki to zapisane materiały."
         : "Gotowa baza UKEN jest dołączona do aplikacji. Urządzenie nie indeksuje materiałów; model oblicza tylko wektory pytań.";
 
-    public SearchViewModel()
+    public SearchViewModel(MaterialDatabase database)
     {
+        _database = database;
         Results.CollectionChanged += (_, _) => MaterialCount = Results.Count;
-        RestoreCatalog();
     }
+
+    [RelayCommand]
+    private Task Load() => RunAsync(_ => RefreshVisibleAsync());
 
     [RelayCommand(CanExecute = nameof(CanInitialize))]
     private Task Initialize() => RunAsync(InitializeAsync);
@@ -57,34 +63,38 @@ public sealed partial class SearchViewModel : ObservableObject
     private void Example() => Query = Examples[_example++ % Examples.Length];
 
     [RelayCommand(CanExecute = nameof(CanChangeList))]
-    private void ShowAllMaterials()
+    private Task ShowAllMaterials() => RunAsync(async _ =>
     {
-        if (IsBusy) return;
-        RestoreCatalog();
+        await RefreshVisibleAsync(showAll: true);
         ScrollToStartRequest++;
-    }
+    });
 
-    private void RestoreCatalog()
+    private async Task RefreshVisibleAsync(bool showAll = false)
     {
+        var materials = await _database.GetAllAsync();
+        if (showAll) _showingSearchResults = false;
+        var visible = _showingSearchResults && _lastSearch is not null
+            ? MaterialCatalog.ActiveResults(_lastSearch.Hits, materials)
+            : materials.OrderBy(x => x.HasSource).ThenByDescending(x => x.HasSource ? 0 : x.Number)
+                .ThenBy(x => x.Number).ToList();
         Results.Clear();
-        foreach (var material in _library) Results.Add(material);
-        SearchSummary = "Wszystkie materiały. Przeglądanie nie wymaga uruchomienia modelu.";
+        foreach (var material in visible) Results.Add(material);
+        SearchSummary = _showingSearchResults && _lastSearch is not null
+            ? $"{Results.Count} najbliższe fragmenty • {_lastSearch.Elapsed.TotalMilliseconds:F0} ms • lokalnie na CPU"
+            : "Wszystkie zapisane materiały • SQLite. Przeglądanie nie wymaga modelu.";
     }
 
     [RelayCommand(CanExecute = nameof(CanChangeList))]
-    private void AddExample()
+    private Task AddExample() => RunAsync(async _ =>
     {
-        if (IsBusy) return;
-        var material = MaterialCatalog.CreateExample(_library.Count + 1);
-        // Restore the complete list before Add so the new row is one collection notification.
-        RestoreCatalog();
-        _library.Add(material);
-        Results.Insert(0, material);
-        Status = "Dodano przykład lokalny. Zniknie po zamknięciu aplikacji; Gemma go nie przeszukuje.";
+        var material = MaterialCatalog.CreateExample(await _database.GetNextNumberAsync());
+        await _database.SaveAsync(material);
+        await RefreshVisibleAsync(showAll: true);
+        Status = "Zapisano przykład w SQLite. Pozostanie po ponownym uruchomieniu; Gemma go nie przeszukuje.";
         ScrollToStartRequest++;
-    }
+    });
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanChangeList))]
     private async Task OpenMaterialAsync(Material? material)
     {
         if (material is null) return;
@@ -121,11 +131,11 @@ public sealed partial class SearchViewModel : ObservableObject
 
     private async Task SearchAsync(CancellationToken ct)
     {
-        Results.Clear(); SearchSummary = "";
         Status = "Obliczanie embeddingu pytania i porównywanie fragmentów…";
-        var result = await _search.SearchAsync(Query, ct);
-        foreach (var hit in result.Hits) Results.Add(MaterialCatalog.FromFragment(hit.Fragment, hit.Similarity));
-        SearchSummary = $"3 najbliższe fragmenty • {result.Elapsed.TotalMilliseconds:F0} ms • lokalnie na CPU";
+        // Rank the full small snapshot, then select the top three still present in SQLite.
+        _lastSearch = await _search.SearchAsync(Query, ct, _search.Documents.Count);
+        _showingSearchResults = true;
+        await RefreshVisibleAsync();
         Status = "Wyszukiwanie zakończone.";
         ScrollToStartRequest++;
     }
@@ -152,5 +162,6 @@ public sealed partial class SearchViewModel : ObservableObject
         SearchCommand.NotifyCanExecuteChanged(); CancelCommand.NotifyCanExecuteChanged();
         ExampleCommand.NotifyCanExecuteChanged(); ShowAllMaterialsCommand.NotifyCanExecuteChanged();
         AddExampleCommand.NotifyCanExecuteChanged();
+        OpenMaterialCommand.NotifyCanExecuteChanged();
     }
 }

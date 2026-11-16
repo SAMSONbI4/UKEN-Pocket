@@ -11,8 +11,8 @@
     <Nullable>enable</Nullable>
     <ApplicationTitle>UKEN Search</ApplicationTitle>
     <ApplicationId>pl.uken.prototype.search</ApplicationId>
-    <ApplicationDisplayVersion>0.6</ApplicationDisplayVersion>
-    <ApplicationVersion>6</ApplicationVersion>
+    <ApplicationDisplayVersion>0.7</ApplicationDisplayVersion>
+    <ApplicationVersion>7</ApplicationVersion>
     <!-- Keep the established partial-trimming configuration; NativeAOT is not enabled. -->
     <TrimMode>partial</TrimMode>
     <WindowsPackageType>None</WindowsPackageType>
@@ -39,6 +39,8 @@
     <PackageReference Include="Microsoft.Maui.Essentials" Version="10.0.0" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
+    <PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.10" />
     <!-- The pure C# Gemma encoder never calls ML.NET's native training components. -->
     <PackageReference Include="Microsoft.ML" Version="5.0.0" ExcludeAssets="native" />
     <ProjectReference Include="../UkenSearch.Core/UkenSearch.Core.csproj" />

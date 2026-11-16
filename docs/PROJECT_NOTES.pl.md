@@ -6,7 +6,7 @@ Polecenia uruchamiaj z głównego katalogu repozytorium, nie z docs/.
 Autor: **Mykola Pozniakov**, nr albumu **180078**, grupa **3**.
 Kontakt uczelniany: s180078@student.uken.krakow.pl.
 
-Wersja 0.6 aplikacji w C#/.NET MAUI dla Windows x64 i Android ARM64.
+Wersja 0.7 aplikacji w C#/.NET MAUI dla Windows x64 i Android ARM64.
 PC przygotowuje bazę: teksty UKEN, źródła i wektory EmbeddingGemma 2 **Text 270M**.
 Plik `knowledge.uken` jest dołączany do APK i aplikacji Windows podczas kompilacji.
 Urządzenie wczytuje gotową bazę; model na urządzeniu oblicza tylko wektor pytania.
@@ -19,10 +19,11 @@ w materiałach uczelni. Zwraca odpowiednie fragmenty i linki do źródeł. Poni�
 znajdują się opis projektu i model danych rozwinięty w liście kontrolnej 4.
 
 Podstawową rzeczą w aplikacji jest **materiał uczelni**. Publiczna klasa
-`Models/Material.cs` ma osiem właściwości danych z `get; set;`:
+`Models/Material.cs` ma dziewięć właściwości danych z `get; set;`:
 
 | Pole | Typ C# | Znaczenie | Stan |
 | --- | --- | --- | --- |
+| `DatabaseId` | `int` | Klucz SQLite: PrimaryKey, AutoIncrement | Dodany w L06; Id tekstowe pozostaje bez zmian |
 | `Number` | `int` | Numer w bieżącym katalogu | Wdrożone w Material |
 | `Id` | `string` | Stały identyfikator fragmentu | Zachowany z SourceFragment |
 | `Title` | `string` | Tytuł materiału | Istnieje |
@@ -61,7 +62,7 @@ SDK, `bin`, `obj` i gotowych publikacji. Kartę Word należy dołączyć jako os
 MainPage) i **O aplikacji** (AboutPage). Każda ma tytuł, trasę i lokalną ikonę SVG.
 AboutPage pokazuje wersję z AppInfo, autora i cel aplikacji w stylach z listy 2.
 
-Przed uruchomieniem modelu lista pokazuje **12 materiałów**. Kolekcja
+Pierwszy start zapisuje **12 materiałów** w SQLite; kolejne odczytują zapisany katalog. Kolekcja
 `ObservableCollection<Material>` jest w istniejącym SearchViewModel, który pozostaje
 BindingContext strony; nie cofamy działającego MVVM do `BindingContext = this`.
 `x:DataType` strony to SearchViewModel, DataTemplate ma typ Material, a strona szczegółów MaterialDetailsViewModel.
@@ -81,11 +82,11 @@ Istniejące tekstowe identyfikatory i knowledge.uken nie zmieniają się. Numery
 oznaczeniami tej wersji katalogu, nie trwałymi identyfikatorami między aktualizacjami.
 Wspólna blokada zapobiega otwarciu kilku stron po szybkich dotknięciach wyników.
 
-**Dodaj przykład** wstawia nowy Material na początek widoku przez `Results.Insert`; ekran odświeża
-ObservableCollection. Przykład ma unikalny numer/Id, nie ma oficjalnego źródła,
-daty weryfikacji ani embeddingu. Jest oznaczony jako lokalny i znika po zamknięciu
-aplikacji. Nie zmienia bazy UKEN i nie jest przeszukiwany przez Gemma.
-**Wszystkie materiały** przywraca katalog wraz z przykładami po wyszukaniu.
+**Dodaj przykład** zapisuje nowy Material przez serwis SQLite i odświeża widok.
+Przykład ma unikalny numer/Id, nie ma oficjalnego źródła, daty weryfikacji ani
+embeddingu. Jest oznaczony jako lokalny i pozostaje po zamknięciu aplikacji.
+Nie zmienia pakietu wektorów UKEN i nie jest przeszukiwany przez Gemma.
+**Wszystkie materiały** wczytuje aktualny katalog z bazy, wraz z przykładami.
 
 Shell zachowuje stronę Szukaj wraz z pytaniem, wynikami i instancją modelu.
 Pozostałe strony nie tworzą SemanticSearch. L05 zastąpiła QueryProperty przez
@@ -111,8 +112,8 @@ szczegółów, powrotu i źródła. CanExecute blokuje operacje kolidujące z pr
 Operacje asynchroniczne nie uruchamiają drugiej kopii tego samego polecenia.
 
 MauiProgram rejestruje SearchViewModel i MainPage jako **singleton**, a
-MaterialDetailsViewModel i MaterialDetailsPage jako **transient**. Code-behind obu
-stron zawiera tylko konstruktor: InitializeComponent i BindingContext = viewModel.
+MaterialDetailsViewModel i MaterialDetailsPage jako **transient**. W L05 code-behind obu
+stron zawierał tylko konstruktor. L06 dodaje OnAppearing do MainPage, zgodnie z kartą.
 Przewijanie jest małym zachowaniem widoku CollectionViewScroll; ViewModel nie
 przechowuje kontrolki. Przy pierwszym uruchomieniu pole pytania pozostaje widoczne.
 
@@ -124,10 +125,45 @@ Następnie pokaż działający model i zachowanie wyników po zmianie kart.
 ZIP: `./package-lab.ps1 -List 5`, wynik `submission/180078_lista5.zip` z `.git`.
 Do Teams / Lista kontrolna 5 dołącz ZIP i osobno wypełnioną kartę `180078_lista5.docx`.
 Ostatni checkbox łączy commit i wysłanie do Teams: zaznacz go dopiero po wysłaniu.
-Przykłady nadal znikają po zamknięciu aplikacji; SQLite należy do następnego etapu.
+Od L06 przykłady są już zapisywane w SQLite, jak opisano poniżej.
 
 Ostrzeżenia MVVMTK0045 (pola ObservableProperty na Windows) i XC0025 (RelativeSource)
 są opisane w karcie L05. Projekt nie korzysta z NativeAOT. Nie są to błędy kompilacji.
+
+## SQLite — lista kontrolna 6
+
+Pakiety z karty: **sqlite-net-pcl 1.9.172**, **SQLitePCLRaw.bundle_green 2.1.10**.
+`Services/MaterialDatabase.cs` ma jedno leniwie otwierane SQLiteAsyncConnection.
+Ścieżkę `FileSystem.AppDataDirectory/materials.db3` przekazuje rejestracja singleton
+w MauiProgram. Serwis udostępnia GetAllAsync, SaveAsync i DeleteAsync. Save wstawia
+obiekt z DatabaseId = 0, a istniejący aktualizuje.
+
+Klucz `[PrimaryKey, AutoIncrement] int DatabaseId` jest oddzielony od tekstowego
+Id fragmentu, aby zachować zgodność z gotowymi wektorami. Similarity i właściwości
+prezentacyjne mają `[Ignore]`. Znacznik PRAGMA user_version zapobiega ponownemu
+wstawieniu przykładów po celowym usunięciu wszystkich wierszy.
+
+ViewModele otrzymują serwis w konstruktorach. Kolekcja startuje pusta.
+MainPage.OnAppearing wywołuje LoadCommand: zarówno na starcie, jak i po powrocie.
+Dodaj przykład tworzy nowy obiekt, zapisuje go przez await i odczytuje listę.
+Usuń materiał pyta przez DisplayAlertAsync (.NET 10); Anuluj nie zmienia danych,
+a Usuń zapisuje usunięcie i wraca do listy. Licznik aktualizuje się automatycznie.
+
+Wyniki Gemma są łączone z SQLite po tekstowym Id. Usunięty materiał nie pojawia się
+w wynikach; następny aktywny wynik uzupełnia pierwszą trójkę. Powrót i zmiana kart
+zachowują pytanie, ranking i załadowany model. Plik knowledge.uken pozostaje niezmieniony.
+
+Pokaz L06: Dodaj przykład → zamknij okno X → uruchom ponownie → otwórz przykład →
+Usuń materiał → Anuluj → Usuń materiał → Usuń → licznik maleje → zamknij i uruchom
+ponownie: wpis nie wraca. Pokaż serwis, DatabaseId, DI oraz OnAppearing.
+Commit: `Spotkanie 6: baza SQLite`. ZIP: `./package-lab.ps1 -List 6`.
+Do Teams / Lista kontrolna 6: `180078_lista6.zip` i `180078_lista6.docx`.
+Ostatniego pola kontrolnego nie zaznaczamy przed samodzielnym wysłaniem do Teams.
+
+Ograniczenie zależności: natywna biblioteka z wersji podanych w karcie zgłasza
+NU1903 ([CVE-2025-6965](https://github.com/advisories/GHSA-2m69-gcr7-jv3q)).
+Prototyp nie przyjmuje kodu SQL ani importowanych baz. Przed wdrożeniem poza zajęciami
+należy przejść na aktualny natywny SQLite; ostrzeżenie nie jest wyciszone.
 
 ## Uruchomienie na Windows
 
@@ -246,12 +282,12 @@ Aktualny zakres wieloplatformowy to Windows i Android; iOS/macOS nie są skonfig
 
 ## Granice tego etapu
 
-Nie ma jeszcze SQLite, parsowania BIP/PDF, odpytywania USOS ani aktualizacji stron.
-Baza wiedzy jest pojedynczym plikiem binarnym, a nie relacyjną bazą SQLite.
+Nie ma jeszcze parsowania BIP/PDF, odpytywania USOS ani aktualizacji stron.
+Pakiet wektorów jest plikiem binarnym; SQLite przechowuje osobno edytowalny katalog.
 Gotowe wektory dokumentów są odczytywane z pakietu przy uruchomieniu i przechowywane w RAM.
 Rozmiar pobrania nie jest rozmiarem pamięci operacyjnej; zużycie RAM zależy od urządzenia i runtime.
 
-Wyniki zawsze zawierają trzy najbliższe fragmenty, nawet dla pytania spoza bazy.
+Wyniki zawierają do trzech najbliższych, nieusuniętych fragmentów, nawet dla pytania spoza bazy.
 Nie ma progu odrzucania ani gwarancji, że którykolwiek wynik odpowiada na pytanie.
 Wynik podobieństwa **nie jest procentem poprawności**. Tekst źródłowy może się zdezaktualizować.
 
@@ -265,7 +301,7 @@ całej sieci w systemie.
 W tym małym zestawie top 1: **4/6**, top 3: **5/6**; nie jest to ogólny benchmark jakości.
 Zapytanie o wyjazd za granicę nie znalazło właściwego fragmentu w pierwszej trójce.
 
-18 kontroli sprawdza m.in. cosinus, pusty tekst, uszkodzony import modelu, zachowanie
+26 kontroli sprawdza m.in. cosinus, pusty tekst, uszkodzony import modelu, zachowanie
 kolejności dokumentów i wartości wektorów, odrzucenie niezgodnego modelu/wymiaru,
 uszkodzenia tekstów/wektorów, uciętego pakietu i zgodność dołączonej bazy z corpus.json.
 Parametr `--strict-quality` narzuca top 1 dla wszystkich pytań; bez niego test raportuje jakość,
@@ -290,3 +326,15 @@ nawigacja i systemowy przycisk Back na fizycznym telefonie pozostają do sprawdz
 Dokumentacja użytych mechanizmów:
 [CollectionView i wybór](https://learn.microsoft.com/en-us/dotnet/maui/user-interface/controls/collectionview/selection?view=net-maui-10.0),
 [Shell i przekazywanie obiektu](https://learn.microsoft.com/en-us/dotnet/maui/fundamentals/shell/navigation?view=net-maui-10.0).
+
+L06 dodaje osiem testów z prawdziwym plikiem SQLite: inicjalizacja równoległa,
+insert/update/delete, ponowne otwarcie, pusty katalog, niepowtarzalne numery
+i filtrowanie usuniętych wyników. Testy bazy nie wymagają modelu ani telefonu.
+
+Weryfikacja L06 (16.11.2026): 26/26 kontroli, Windows x64 i Android ARM64 Release.
+W Windows: 12 → Dodaj → 13 → zamknięcie X i nowy start → nadal 13; Anuluj zachowuje
+wpis, Usuń wraca do listy 12; kolejny start nadal pokazuje 12. Gemma: start 2,3 s,
+sekretariat pierwszy z trzech wyników, 270 ms. Powrót ze szczegółów i zmiana kart
+zachowują ranking i model. AppInfo: 0.7.0.7. Sześć pytań kontrolnych bez pobierania
+modelu: top1 4/6, top3 5/6. Podpis APK v2/v3 poprawny, versionCode 7, versionName 0.7.
+Nie wykonano nowego testu na fizycznym telefonie.

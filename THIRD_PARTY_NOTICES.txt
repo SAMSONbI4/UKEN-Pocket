@@ -43,3 +43,14 @@ The MIT License text above applies to this dependency as well.
 
 Full package dependency versions and license expressions are in the NuGet
 package metadata and project.assets.json produced on restore.
+
+sqlite-net-pcl 1.9.172 — MIT
+Copyright (c) Krueger Systems, Inc. All rights reserved.
+https://github.com/praeclarum/sqlite-net
+The MIT License text above applies to this dependency as well.
+
+SQLitePCLRaw 2.1.10 — Apache-2.0
+Copyright 2014-2024 SourceGear, LLC
+https://github.com/ericsink/SQLitePCL.raw
+https://www.apache.org/licenses/LICENSE-2.0
+SQLite native code — public domain: https://www.sqlite.org/copyright.html
