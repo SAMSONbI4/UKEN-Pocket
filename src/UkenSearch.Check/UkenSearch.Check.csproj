@@ -2,7 +2,10 @@
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
   <ItemGroup><ProjectReference Include="../UkenSearch.Core/UkenSearch.Core.csproj" /></ItemGroup>
   <ItemGroup>
+    <PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
+    <PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.10" />
     <Compile Include="../UkenSearch.App/MaterialCatalog.cs" Link="MaterialCatalog.cs" />
     <Compile Include="../UkenSearch.App/Models/Material.cs" Link="Material.cs" />
+    <Compile Include="../UkenSearch.App/Services/MaterialDatabase.cs" Link="MaterialDatabase.cs" />
   </ItemGroup>
 </Project>

@@ -16,6 +16,8 @@ public static class MauiProgram
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 			});
 
+        builder.Services.AddSingleton(_ => new Services.MaterialDatabase(
+            Path.Combine(FileSystem.AppDataDirectory, "materials.db3")));
         builder.Services.AddSingleton<SearchViewModel>();
         builder.Services.AddSingleton<MainPage>();
         builder.Services.AddTransient<MaterialDetailsViewModel>();

@@ -38,8 +38,23 @@ internal static class MaterialCatalog
     {
         Number = number, Id = $"przyklad-{number}", Title = $"Przykładowy materiał {number}",
         Category = "Przykład lokalny",
-        Text = "To przykładowy wpis dodany przyciskiem. Jest dostępny tylko do zamknięcia aplikacji. " +
+        Text = "To przykładowy wpis dodany przyciskiem i zapisany w lokalnej bazie SQLite. " +
                "Nie jest informacją uczelni i nie uczestniczy w wyszukiwaniu Gemma.",
         SourceUrl = "", VerifiedOn = null, Similarity = null
     };
+
+    public static List<Material> ActiveResults(IEnumerable<SearchHit> rankedHits, IEnumerable<Material> savedMaterials)
+    {
+        var active = savedMaterials.ToDictionary(x => x.Id, StringComparer.Ordinal);
+        return rankedHits.Where(hit => active.ContainsKey(hit.Fragment.Id)).Take(3).Select(hit =>
+        {
+            var saved = active[hit.Fragment.Id];
+            return new Material
+            {
+                DatabaseId = saved.DatabaseId, Number = saved.Number, Id = saved.Id,
+                Title = saved.Title, Text = saved.Text, SourceUrl = saved.SourceUrl,
+                VerifiedOn = saved.VerifiedOn, Category = saved.Category, Similarity = hit.Similarity
+            };
+        }).ToList();
+    }
 }

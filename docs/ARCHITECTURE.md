@@ -19,7 +19,7 @@ The package is an embedded resource shared by Windows and Android.
 
 `SemanticSearch.InitializeAsync` validates the model and loads the prepared package.
 `SearchAsync` encodes only the question, compares its vector against the document
-vectors using cosine similarity, and returns the top three. Model operations are
+vectors using cosine similarity, and returns a requested number of ranked hits (three by default). Model operations are
 serialized; repeated questions may be cached. Similarity is not a probability.
 
 `ModelFile` owns the supported model revision, byte count and SHA256. Download and
@@ -38,14 +38,15 @@ so the model instance survives navigation, back actions and tab changes.
 `MaterialCatalog` adds UI metadata to the stored fragments. Material numbers reflect
 the order in the current corpus, not rank or a stable identifier across future packages.
 Textual IDs remain the identifiers. Search results carry an optional similarity;
-the ordinary catalog does not. Temporary classroom examples have no official source,
+the ordinary catalog does not. Saved classroom examples have no official source,
 verified date or embedding and are excluded from semantic search.
 
 A card's tap command sends the whole Material through `ShellNavigationQueryParameters`.
 `MaterialDetailsViewModel` receives it via `IQueryAttributable` and assigns its
 generated `Material` property. The detail page and ViewModel are transient services.
-Both pages' code-behind contains only a constructor accepting the ViewModel.
-Back and source-link actions are asynchronous relay commands. Repeated taps are
+The main page also calls `LoadCommand` from `OnAppearing`; the details code-behind
+contains only its injected constructor. Back, deletion and source-link actions are
+asynchronous relay commands. Repeated taps are
 guarded; there is no selected-row state to reset.
 
 `CollectionViewScroll` handles the view-only scroll operation requested by the list
@@ -54,6 +55,31 @@ Initial loading keeps the query controls visible. The established partial trimmi
 configuration remains; NativeAOT is not enabled. Field-based observable properties
 follow the coursework and produce the documented MVVMTK0045 Windows warning.
 
+## Local catalog persistence
+
+`MaterialDatabase` is a DI singleton holding one lazily initialized `SQLiteAsyncConnection`.
+`materials.db3` lives in `FileSystem.AppDataDirectory`. An initialization gate and
+transaction prevent duplicate seeding; `PRAGMA user_version = 1` records completion,
+so a deliberately emptied catalog stays empty. All CRUD operations are awaited.
+
+`Material.DatabaseId` is an auto-increment integer primary key. The existing string
+`Id` remains a unique corpus key, keeping prepared vector identities unchanged.
+Similarity and display-only properties have `[Ignore]`. Save inserts a fresh object
+when DatabaseId is zero and updates otherwise. Example numbers use SQLite's sequence
+so deleting the last example cannot reuse its ID on the next add.
+
+The list starts empty and loads from the service on appearing. Its cached ranking,
+query and encoder survive navigation. For the small twelve-fragment snapshot the
+app requests the full ranking, joins it to saved rows by `Id`, and takes the first
+three active sources. This preserves SQLite identities on result cards and refills
+the ranking after deletion without encoding the question again. Added local examples
+have no prepared vectors and never enter the semantic ranking.
+
+Delete first uses `DisplayAlertAsync`. Cancel leaves the database untouched; confirm
+deletes through the service and navigates back. `OnAppearing` reloads the current view.
+The vector package is immutable and separate from this editable local catalog.
+Automatic catalog migrations/merging with a future corpus release are not implemented.
+
 ## Boundaries
 
 | Component | Depends on | Does not own |
@@ -61,16 +87,16 @@ follow the coursework and produce the documented MVVMTK0045 Windows warning.
 | App | Core, MAUI | Document embedding preparation |
 | Core | Encoder library, prepared data | Pages, navigation or platform UI |
 | Prepare | Core | A server or background client updater |
-| Check | Core and linked material mapping | Physical-device verification |
+| Check | Core, linked material mapping and SQLite service | Physical-device verification |
 
-There is no SQLite database, live scraper, USOS client or remote update service.
+There is no live scraper, USOS client or remote update service.
 The package can later be delivered over HTTPS, but a verified download/swap mechanism
 and its version policy must be implemented before claiming automatic updates.
 
 ## Baseline
 
-Version 0.6: Windows x64 and Android ARM64, .NET 10 MAUI. Twelve fragments from the
-2026-10-25 snapshot; package size 41,194 bytes. Eighteen logic checks pass. The small
+Version 0.7: Windows x64 and Android ARM64, .NET 10 MAUI. Twelve fragments from the
+2026-10-25 snapshot; package size 41,194 bytes. Twenty-six logic checks pass. The small
 model evaluation reports top1 4/6 and top3 5/6; no rejection threshold is implemented.
 
 The encoder is the third-party `SentenceTransformers.EmbeddingGemma2` C# package,

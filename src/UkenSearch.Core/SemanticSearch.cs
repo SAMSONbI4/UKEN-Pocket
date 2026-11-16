@@ -37,10 +37,11 @@ public sealed class SemanticSearch : IDisposable
         finally { _gate.Release(); }
     }
 
-    public async Task<SearchResponse> SearchAsync(string query, CancellationToken ct)
+    public async Task<SearchResponse> SearchAsync(string query, CancellationToken ct, int maxResults = 3)
     {
         if (string.IsNullOrWhiteSpace(query)) throw new ArgumentException("Wpisz pytanie.");
         if (query.Length > 500) throw new ArgumentException("Pytanie może mieć najwyżej 500 znaków.");
+        if (maxResults <= 0) throw new ArgumentOutOfRangeException(nameof(maxResults));
         await _gate.WaitAsync(ct);
         try
         {
@@ -49,7 +50,7 @@ public sealed class SemanticSearch : IDisposable
             var vector = (await _encoder!.EncodeQueriesAsync([query.Trim()], cancellationToken: ct))[0];
             EncoderSettings.CheckVector(vector);
             var hits = Documents.Select((doc, i) => new SearchHit(doc, Cosine(vector, _vectors![i])))
-                .OrderByDescending(x => x.Similarity).ThenBy(x => x.Fragment.Id).Take(3).ToArray();
+                .OrderByDescending(x => x.Similarity).ThenBy(x => x.Fragment.Id).Take(maxResults).ToArray();
             return new SearchResponse(hits, watch.Elapsed);
         }
         finally { _gate.Release(); }

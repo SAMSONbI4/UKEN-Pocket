@@ -83,6 +83,7 @@ if (args.Contains("--unit"))
     var bundled = KnowledgePackage.LoadBundled();
     Check(bundled.Manifest.CorpusSha256 == Corpus.Fingerprint(documents) && bundled.Vectors.Length == documents.Count,
         "bundled real index matches current source corpus");
+    await DatabaseChecks.RunAsync(Check);
     return;
 }
 if (args.Contains("--offline") && !await ModelFile.IsValidAsync(modelPath))
