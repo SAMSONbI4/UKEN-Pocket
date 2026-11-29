@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:UkenSearch.App.ViewModels"
+             x:DataType="vm:MaterialFormViewModel" x:Class="UkenSearch.App.MaterialFormPage"
+             Title="{Binding PageTitle}"
+             BackgroundColor="{AppThemeBinding Light={StaticResource UkenBackground}, Dark={StaticResource UkenBackgroundDark}}">
+    <ContentPage.Resources>
+        <Style x:Key="FieldError" TargetType="Label" BasedOn="{StaticResource UkenCaption}">
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#B42318, Dark=#FFB4AB}" />
+        </Style>
+    </ContentPage.Resources>
+    <Grid RowDefinitions="*,Auto" Padding="20" RowSpacing="12" MaximumWidthRequest="900">
+        <ScrollView>
+            <VerticalStackLayout Spacing="8" IsEnabled="{Binding CanInteract}">
+                <Label Text="{Binding PageTitle}" Style="{StaticResource UkenHeading}" />
+                <Label Text="Własne notatki zapisujesz na tym urządzeniu. Gemma przeszukuje materiały UKEN." Style="{StaticResource UkenCaption}" />
+                <Label Text="Tytuł" Style="{StaticResource UkenBody}" />
+                <Entry Text="{Binding Title}" Placeholder="np. Dokumenty do stypendium" AutomationId="NoteTitleEntry" />
+                <Label Text="{Binding TitleError}" Style="{StaticResource FieldError}" />
+                <Label Text="Treść" Style="{StaticResource UkenBody}" />
+                <Editor Text="{Binding Text}" Placeholder="Co chcesz zapamiętać?" AutoSize="TextChanges" MinimumHeightRequest="80" AutomationId="NoteTextEditor" />
+                <Label Text="{Binding TextError}" Style="{StaticResource FieldError}" />
+                <Label Text="Kategoria" Style="{StaticResource UkenBody}" />
+                <Picker Title="Wybierz kategorię" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" AutomationId="NoteCategoryPicker" />
+                <Label Text="{Binding CategoryError}" Style="{StaticResource FieldError}" />
+                <Label Text="Rok studiów (1–6)" Style="{StaticResource UkenBody}" />
+                <Entry Text="{Binding StudyYearText}" Keyboard="Numeric" Placeholder="np. 3" AutomationId="NoteYearEntry" />
+                <Label Text="{Binding YearError}" Style="{StaticResource FieldError}" />
+                <Label Text="Data notatki" Style="{StaticResource UkenBody}" />
+                <DatePicker Date="{Binding NoteDate}" Format="dd.MM.yyyy" AutomationId="NoteDatePicker" />
+                <Label Text="{Binding DateError}" Style="{StaticResource FieldError}" />
+                <Label Text="{Binding Error}" Style="{StaticResource FieldError}" />
+            </VerticalStackLayout>
+        </ScrollView>
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12">
+            <Button Text="Anuluj" Command="{Binding CancelCommand}" Style="{StaticResource UkenSecondaryButton}" AutomationId="CancelNoteButton" />
+            <Button Grid.Column="1" Text="Zapisz" Command="{Binding SaveCommand}" Style="{StaticResource UkenButton}" AutomationId="SaveNoteButton" />
+        </Grid>
+    </Grid>
+</ContentPage>

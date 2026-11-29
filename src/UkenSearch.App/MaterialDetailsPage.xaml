@@ -18,6 +18,8 @@
                         <Label Text="{Binding Material.VerifiedOn, StringFormat='Sprawdzono: {0:dd.MM.yyyy}', TargetNullValue='Sprawdzono: brak — przykład lokalny'}"
                                Style="{StaticResource UkenCaption}" />
                         <Label Text="{Binding Material.Text}" Style="{StaticResource UkenBody}" />
+                        <Label Text="{Binding Material.StudyYear, StringFormat='Rok studiów: {0}'}" IsVisible="{Binding CanEdit}" Style="{StaticResource UkenBody}" />
+                        <Label Text="{Binding Material.NoteDate, StringFormat='Data notatki: {0:dd.MM.yyyy}', TargetNullValue='Data notatki: nie ustawiono'}" IsVisible="{Binding CanEdit}" Style="{StaticResource UkenCaption}" />
                         <Label Text="{Binding Material.SourceDisplay}" Style="{StaticResource UkenCaption}" LineBreakMode="CharacterWrap" />
                         <Label Text="{Binding Material.Similarity, StringFormat='Podobieństwo: {0:F3} (nie pewność)', TargetNullValue='Podobieństwo: nie obliczono — widok katalogu'}"
                                Style="{StaticResource UkenCaption}" />
@@ -26,13 +28,15 @@
                     </VerticalStackLayout>
                 </Border>
                 <Label Text="Zapisany materiał może być nieaktualny. Sprawdź datę i źródło." Style="{StaticResource UkenCaption}" />
+                <Label Text="Edytować można własne notatki. Materiały UKEN są częścią przygotowanej bazy wyszukiwania." Style="{StaticResource UkenCaption}" />
                 <Label Text="{Binding Error}" Style="{StaticResource UkenCaption}" />
             </VerticalStackLayout>
         </ScrollView>
-        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12">
+        <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="8">
             <Button Text="Usuń materiał" Style="{StaticResource UkenSecondaryButton}"
                     Command="{Binding DeleteCommand}" AutomationId="DeleteMaterialButton" />
-            <Button Grid.Column="1" x:Name="BackButton" Text="Wróć" Style="{StaticResource UkenButton}"
+            <Button Grid.Column="1" Text="Edytuj" Command="{Binding EditCommand}" Style="{StaticResource UkenSecondaryButton}" AutomationId="EditMaterialButton" />
+            <Button Grid.Column="2" x:Name="BackButton" Text="Wróć" Style="{StaticResource UkenButton}"
                     Command="{Binding BackCommand}" AutomationId="BackToResultsButton" />
         </Grid>
     </Grid>

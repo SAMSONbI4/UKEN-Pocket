@@ -7,6 +7,7 @@ public partial class AppShell : Shell
 	{
 		InitializeComponent();
 		Routing.RegisterRoute(nameof(MaterialDetailsPage), typeof(MaterialDetailsPage));
+		Routing.RegisterRoute(nameof(MaterialFormPage), typeof(MaterialFormPage));
 	}
 
 	public async Task OpenMaterialAsync(Models.Material material)

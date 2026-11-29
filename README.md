@@ -111,13 +111,14 @@ See [development instructions](CONTRIBUTING.md) for model checks and the update 
 
 ## Validation and current limits
 
-- **26 logic checks** cover vector math, package integrity, model import, material mapping and SQLite persistence.
-- Windows UI checks cover search, navigation, adding, cancelling/confirming deletion and restarting.
+- **33 logic checks** cover vector math, package integrity, model import, material mapping, SQLite persistence, form validation and migration from the L06 schema.
+- Windows UI checks cover search, navigation, adding/editing notes, cancellation, deletion and restarting.
 - Windows and Android Release builds pass locally; the current APK still needs a physical-device smoke test.
 - On the small six-question evaluation set: **top 1 = 4/6, top 3 = 5/6**. This is not a general quality benchmark.
 - There are only twelve manually prepared summaries, with a **2026-10-25** snapshot.
 - Search returns up to three nearest remaining source passages, including for unrelated questions. Similarity is not confidence.
-- **Dodaj przykład** saves local entries without a source or embedding; they are not searched by Gemma.
+- **Dodaj notatkę** opens a form with a title, text, category, study year (1–6) and note date. Invalid fields show messages and disable Save. Edit updates the existing SQLite row; Cancel leaves it unchanged.
+- Notes are local and are not searched by Gemma. Prepared UKEN passages are read-only in the form so their text stays consistent with the bundled vectors.
 - The lab pins `sqlite-net-pcl` 1.9.172 and `SQLitePCLRaw.bundle_green` 2.1.10. Their native SQLite dependency has [a known advisory](https://github.com/advisories/GHSA-2m69-gcr7-jv3q). The app accepts no SQL or database imports; update the native dependency before deployment beyond the coursework prototype.
 - Live BIP/USOS ingestion, a server, iOS and macOS are not implemented.
 

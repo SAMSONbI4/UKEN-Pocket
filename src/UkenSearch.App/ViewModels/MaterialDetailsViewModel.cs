@@ -14,6 +14,8 @@ public sealed partial class MaterialDetailsViewModel : ObservableObject, IQueryA
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(OpenSourceCommand))]
     [NotifyCanExecuteChangedFor(nameof(DeleteCommand))]
+    [NotifyCanExecuteChangedFor(nameof(EditCommand))]
+    [NotifyPropertyChangedFor(nameof(CanEdit))]
     private Material? _material;
 
     [ObservableProperty]
@@ -23,15 +25,32 @@ public sealed partial class MaterialDetailsViewModel : ObservableObject, IQueryA
     [NotifyCanExecuteChangedFor(nameof(OpenSourceCommand))]
     [NotifyCanExecuteChangedFor(nameof(DeleteCommand))]
     [NotifyCanExecuteChangedFor(nameof(BackCommand))]
+    [NotifyCanExecuteChangedFor(nameof(EditCommand))]
+    [NotifyPropertyChangedFor(nameof(CanEdit))]
     private bool _isBusy;
 
     private bool CanBack => !IsBusy;
     private bool CanDelete => !IsBusy && Material?.DatabaseId > 0;
+    public bool CanEdit => !IsBusy && Material is { DatabaseId: > 0 } material && !MaterialCatalog.IsIndexed(material.Id);
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        Material = query.TryGetValue("Material", out var value) ? value as Material : null;
+        if (query.TryGetValue("Material", out var value)) Material = value as Material;
         Error = Material is null ? "Nie przekazano materiału. Wróć do listy i spróbuj ponownie." : "";
+    }
+
+    [RelayCommand(CanExecute = nameof(CanEdit))]
+    private async Task EditAsync()
+    {
+        if (!CanEdit) return;
+        IsBusy = true; Error = "";
+        try
+        {
+            await Shell.Current.GoToAsync(nameof(MaterialFormPage),
+                new ShellNavigationQueryParameters { ["Material"] = Material! });
+        }
+        catch (Exception ex) { Error = $"Nie można otworzyć formularza: {ex.Message}"; }
+        finally { IsBusy = false; }
     }
 
     [RelayCommand(CanExecute = nameof(CanBack))]

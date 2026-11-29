@@ -6,7 +6,45 @@ Polecenia uruchamiaj z głównego katalogu repozytorium, nie z docs/.
 Autor: **Mykola Pozniakov**, nr albumu **180078**, grupa **3**.
 Kontakt uczelniany: s180078@student.uken.krakow.pl.
 
-Wersja 0.7 aplikacji w C#/.NET MAUI dla Windows x64 i Android ARM64.
+Wersja 0.8 aplikacji w C#/.NET MAUI dla Windows x64 i Android ARM64.
+
+## L07 — formularz własnych notatek
+
+Przycisk **Dodaj notatkę** otwiera `MaterialFormPage` z `MaterialFormViewModel`.
+Obie klasy są AddTransient; trasa jest w AppShell. Kod strony ustawia tylko BindingContext.
+Formularz ma cztery typy kontrolek: Entry (tytuł i rok studiów), Editor (treść),
+Picker (kategoria), DatePicker (data notatki, DateTime? zgodnie z .NET 10).
+
+ViewModel wywołuje `MaterialFormRules.Validate` w konstruktorze i po zmianie pól.
+Sprawdza wymagane wartości, długość tytułu do 120 i treści do 4000 znaków,
+kategorię z listy i całkowity rok studiów od 1 do 6. Rok pozostaje tekstem aż do
+poprawnego zapisu. Komunikaty są przy polach; `SaveCommand.CanExecute` wyłącza
+Zapisz przy błędach. `NotifyCanExecuteChanged()` odświeża ten warunek.
+
+Edytuj w szczegółach przekazuje cały Material. Formularz kopiuje pola i pamięta
+DatabaseId, Id i Number. Zapis zachowuje je i aktualizuje jeden wiersz, po czym
+wraca `../..` do odświeżanej listy. Anuluj wraca `..` bez zmiany obiektu ani bazy.
+Szczegóły używają TryGetValue i zachowują materiał, gdy powrót nie ma parametru.
+
+Nowe kolumny StudyYear i NoteDate są dodawane przy otwarciu bazy L06, bez usuwania
+wierszy. Data własnej notatki jest niezależna od VerifiedOn źródła UKEN. Materiały
+z gotowymi wektorami mają zablokowaną edycję tekstu; nowe i stare lokalne notatki
+można edytować. Notatki nie wchodzą do wyszukiwania Gemma.
+
+Pokaz L07: Dodaj notatkę → wpisz tytuł, treść, wybierz kategorię → rok 19x1
+(błąd, Zapisz nieaktywny) → popraw na 3 → wybierz datę → Zapisz. Otwórz notatkę,
+Edytuj tytuł i zapisz: licznik bez zmiany, ta sama pozycja. Zmień ponownie i Anuluj:
+szczegóły zachowują zapisany tekst. Zamknij aplikację i uruchom ponownie.
+
+Weryfikacja 29.11.2026: 33/33 kontroli, Windows x64 i podpisany APK Android ARM64
+0.8/code8. Sprawdzono na Windows: 12 → dodanie → 13, edycja nadal 13/numer 14,
+anulowanie bez zmiany, po restarcie nadal 13 i zmieniony tytuł. Test migracji L06
+zachowuje stare dane. Kontrola Gemma offline: top1 4/6, top3 5/6. Test telefonu
+pozostaje do wykonania; znane ostrzeżenie SQLite opisano w README.
+
+Commit: `Spotkanie 7: formularz`. `./package-lab.ps1 -List 7` tworzy ZIP z `.git`.
+Do Teams / Lista kontrolna 7: `180078_lista7.zip` i wypełniona `180078_lista7.docx`.
+Ostatnie pole karty pozostaje puste do samodzielnego wysłania w Teams.
 PC przygotowuje bazę: teksty UKEN, źródła i wektory EmbeddingGemma 2 **Text 270M**.
 Plik `knowledge.uken` jest dołączany do APK i aplikacji Windows podczas kompilacji.
 Urządzenie wczytuje gotową bazę; model na urządzeniu oblicza tylko wektor pytania.

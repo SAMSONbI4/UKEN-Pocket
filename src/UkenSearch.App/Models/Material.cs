@@ -15,6 +15,8 @@ public class Material
     public string SourceUrl { get; set; } = "";
     public DateTime? VerifiedOn { get; set; }
     public string Category { get; set; } = "";
+    public int StudyYear { get; set; }
+    public DateTime? NoteDate { get; set; }
     [Ignore]
     public float? Similarity { get; set; }
 
@@ -23,5 +25,5 @@ public class Material
     [Ignore]
     public bool HasSimilarity => Similarity.HasValue;
     [Ignore]
-    public string SourceDisplay => HasSource ? SourceUrl : "Brak źródła — przykład lokalny";
+    public string SourceDisplay => HasSource ? SourceUrl : "Notatka lokalna — nie jest informacją uczelni";
 }
