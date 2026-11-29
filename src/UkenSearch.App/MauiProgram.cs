@@ -22,6 +22,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<MainPage>();
         builder.Services.AddTransient<MaterialDetailsViewModel>();
         builder.Services.AddTransient<MaterialDetailsPage>();
+        builder.Services.AddTransient<MaterialFormViewModel>();
+        builder.Services.AddTransient<MaterialFormPage>();
 
 #if DEBUG
 		builder.Logging.AddDebug();

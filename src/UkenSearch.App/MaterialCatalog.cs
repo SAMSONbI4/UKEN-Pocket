@@ -18,6 +18,8 @@ internal static class MaterialCatalog
 
     public static List<Material> CreateLibrary() => Materials.Select(x => FromFragment(x)).ToList();
 
+    public static bool IsIndexed(string id) => Numbers.ContainsKey(id);
+
     public static Material FromFragment(SourceFragment source, float? similarity = null) => new()
     {
         Number = NumberFor(source.Id), Id = source.Id, Title = source.Title,

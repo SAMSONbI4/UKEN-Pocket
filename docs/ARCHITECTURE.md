@@ -78,7 +78,28 @@ have no prepared vectors and never enter the semantic ranking.
 Delete first uses `DisplayAlertAsync`. Cancel leaves the database untouched; confirm
 deletes through the service and navigates back. `OnAppearing` reloads the current view.
 The vector package is immutable and separate from this editable local catalog.
-Automatic catalog migrations/merging with a future corpus release are not implemented.
+SQLite-net adds the L07 StudyYear and NoteDate columns on opening an L06 database.
+Automatic merging with a future corpus release is not implemented.
+
+## Note form
+
+`MaterialFormPage` and `MaterialFormViewModel` are transient services on a registered
+Shell route. Add opens an empty form; Edit passes the existing Material. The form
+copies its fields and retains DatabaseId, Id and Number privately, so Cancel cannot
+mutate the displayed object. Save inserts at ID zero or updates the same row, then
+returns one level for Add or two levels for Edit. The list reloads on appearing.
+
+Entry, Editor, Picker and DatePicker bind to observable fields. StudyYearText stays
+a string until validation passes, and NoteDate is nullable for .NET 10. The ViewModel
+calls the shared pure MaterialFormRules after each field change and notifies the
+Save command. Required fields, length limits, allowed categories and integer range
+1–6 produce messages beside the relevant controls. SQLite/network errors stay on
+the form. A saved identity is retained even if subsequent navigation fails.
+
+Corpus IDs are recognized by MaterialCatalog.IsIndexed. These prepared passages
+cannot be edited through the form; new and legacy local notes can. Notes have an
+independent NoteDate, not an invented source verification date, and no search vector.
+The existing knowledge package and ranking implementation are unchanged.
 
 ## Boundaries
 
@@ -95,8 +116,8 @@ and its version policy must be implemented before claiming automatic updates.
 
 ## Baseline
 
-Version 0.7: Windows x64 and Android ARM64, .NET 10 MAUI. Twelve fragments from the
-2026-10-25 snapshot; package size 41,194 bytes. Twenty-six logic checks pass. The small
+Version 0.8: Windows x64 and Android ARM64, .NET 10 MAUI. Twelve fragments from the
+2026-10-25 snapshot; package size 41,194 bytes. Thirty-three logic checks pass. The small
 model evaluation reports top1 4/6 and top3 5/6; no rejection threshold is implemented.
 
 The encoder is the third-party `SentenceTransformers.EmbeddingGemma2` C# package,

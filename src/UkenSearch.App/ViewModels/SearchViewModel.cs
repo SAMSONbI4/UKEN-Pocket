@@ -85,12 +85,10 @@ public sealed partial class SearchViewModel : ObservableObject
     }
 
     [RelayCommand(CanExecute = nameof(CanChangeList))]
-    private Task AddExample() => RunAsync(async _ =>
+    private Task AddMaterial() => RunAsync(async _ =>
     {
-        var material = MaterialCatalog.CreateExample(await _database.GetNextNumberAsync());
-        await _database.SaveAsync(material);
-        await RefreshVisibleAsync(showAll: true);
-        Status = "Zapisano przykład w SQLite. Pozostanie po ponownym uruchomieniu; Gemma go nie przeszukuje.";
+        _showingSearchResults = false;
+        await Shell.Current.GoToAsync(nameof(MaterialFormPage));
         ScrollToStartRequest++;
     });
 
@@ -161,7 +159,7 @@ public sealed partial class SearchViewModel : ObservableObject
         InitializeCommand.NotifyCanExecuteChanged(); ImportCommand.NotifyCanExecuteChanged();
         SearchCommand.NotifyCanExecuteChanged(); CancelCommand.NotifyCanExecuteChanged();
         ExampleCommand.NotifyCanExecuteChanged(); ShowAllMaterialsCommand.NotifyCanExecuteChanged();
-        AddExampleCommand.NotifyCanExecuteChanged();
+        AddMaterialCommand.NotifyCanExecuteChanged();
         OpenMaterialCommand.NotifyCanExecuteChanged();
     }
 }

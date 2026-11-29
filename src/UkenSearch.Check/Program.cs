@@ -84,6 +84,7 @@ if (args.Contains("--unit"))
     Check(bundled.Manifest.CorpusSha256 == Corpus.Fingerprint(documents) && bundled.Vectors.Length == documents.Count,
         "bundled real index matches current source corpus");
     await DatabaseChecks.RunAsync(Check);
+    await FormChecks.RunAsync(Check);
     return;
 }
 if (args.Contains("--offline") && !await ModelFile.IsValidAsync(modelPath))

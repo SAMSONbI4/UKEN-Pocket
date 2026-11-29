@@ -7,5 +7,6 @@
     <Compile Include="../UkenSearch.App/MaterialCatalog.cs" Link="MaterialCatalog.cs" />
     <Compile Include="../UkenSearch.App/Models/Material.cs" Link="Material.cs" />
     <Compile Include="../UkenSearch.App/Services/MaterialDatabase.cs" Link="MaterialDatabase.cs" />
+    <Compile Include="../UkenSearch.App/ViewModels/MaterialFormRules.cs" Link="MaterialFormRules.cs" />
   </ItemGroup>
 </Project>

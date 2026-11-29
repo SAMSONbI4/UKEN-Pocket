@@ -7,6 +7,26 @@ User-visible changes are recorded here. Prototype versions use `0.x`; Git tags u
 
 No application changes yet.
 
+## 0.8.0 — 2026-11-29
+
+### Added
+
+- A transient MVVM form for creating and editing local student notes, replacing the sample-add button.
+- Entry, Editor, Picker and nullable DatePicker controls with inline validation and Save CanExecute.
+- Study year and note date columns; existing SQLite rows survive the additive schema upgrade.
+- Seven checks for form rules, protected corpus identities, migration and edited values after reopening.
+
+### Changed
+
+- Editing preserves the row's primary key, textual ID and number, then returns to the refreshed list.
+- Cancel preserves the details object; returning without a Shell parameter keeps the existing material.
+- Prepared UKEN passages remain read-only for editing; local notes have no invented embedding or source.
+
+### Known limitations
+
+- The pinned SQLite dependency still reports the advisory documented in README.
+- Android builds require a physical-phone smoke test; notes are not included in Gemma search.
+
 ## 0.7.0 — 2026-11-16
 
 ### Added
