@@ -36,13 +36,13 @@
     <MauiImage Include="Resources/Images/search_tab.svg" BaseSize="24,24" />
     <MauiImage Include="Resources/Images/about_tab.svg" BaseSize="24,24" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.0" />
-    <PackageReference Include="Microsoft.Maui.Essentials" Version="10.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Maui.Essentials" Version="11.0.10" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
-    <PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.10" />
+    <PackageReference Include="sqlite-net-pcl" Version="1.11.285" />
+    <PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.11" />
     <!-- The pure C# Gemma encoder never calls ML.NET's native training components. -->
-    <PackageReference Include="Microsoft.ML" Version="5.0.0" ExcludeAssets="native" />
+    <PackageReference Include="Microsoft.ML" Version="6.0.0" ExcludeAssets="native" />
     <ProjectReference Include="../UkenSearch.Core/UkenSearch.Core.csproj" />
   </ItemGroup>
   <Target Name="RequirePreparedKnowledge" BeforeTargets="PrepareForBuild">
