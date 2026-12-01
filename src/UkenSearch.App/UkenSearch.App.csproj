@@ -36,7 +36,7 @@
     <MauiImage Include="Resources/Images/search_tab.svg" BaseSize="24,24" />
     <MauiImage Include="Resources/Images/about_tab.svg" BaseSize="24,24" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.0" />
-    <PackageReference Include="Microsoft.Maui.Essentials" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Maui.Essentials" Version="11.0.10" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
