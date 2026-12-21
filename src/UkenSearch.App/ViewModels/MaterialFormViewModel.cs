@@ -25,6 +25,12 @@ public sealed partial class MaterialFormViewModel : ObservableObject, IQueryAttr
     [ObservableProperty] private string _studyYearText = "";
     [ObservableProperty] private string? _category;
     [ObservableProperty] private DateTime? _noteDate = DateTime.Today;
+    [ObservableProperty] private string _place = "";
+    [ObservableProperty] private string _locationMessage = "";
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    [NotifyCanExecuteChangedFor(nameof(LocateCommand))]
+    private bool _isLocating;
     [ObservableProperty] private string _titleError = "";
     [ObservableProperty] private string _textError = "";
     [ObservableProperty] private string _yearError = "";
@@ -35,10 +41,13 @@ public sealed partial class MaterialFormViewModel : ObservableObject, IQueryAttr
     [NotifyPropertyChangedFor(nameof(CanInteract))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     [NotifyCanExecuteChangedFor(nameof(CancelCommand))]
+    [NotifyCanExecuteChangedFor(nameof(LocateCommand))]
     private bool _isBusy;
 
     public bool CanInteract => !IsBusy;
-    private bool CanSave => !IsBusy && _editable && _errors.IsValid;
+    private bool CanLocate => !IsBusy && !IsLocating && _editable;
+    private bool CanSave => CanLocate && _errors.IsValid;
+    partial void OnPlaceChanged(string value) => LocationMessage = "";
     partial void OnTitleChanged(string value) => Validate();
     partial void OnTextChanged(string value) => Validate();
     partial void OnStudyYearTextChanged(string value) => Validate();
@@ -60,6 +69,7 @@ public sealed partial class MaterialFormViewModel : ObservableObject, IQueryAttr
         if (!_editable)
         {
             Error = "Materiał UKEN ma gotowy wektor. Edytować można własne notatki.";
+            LocateCommand.NotifyCanExecuteChanged();
             SaveCommand.NotifyCanExecuteChanged();
             return;
         }
@@ -69,7 +79,43 @@ public sealed partial class MaterialFormViewModel : ObservableObject, IQueryAttr
         Title = material.Title; Text = material.Text; Category = material.Category;
         StudyYearText = (material.StudyYear == 0 ? 1 : material.StudyYear).ToString(CultureInfo.InvariantCulture);
         NoteDate = material.NoteDate ?? DateTime.Today;
+        Place = material.Place ?? "";
         Validate();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanLocate))]
+    private async Task LocateAsync(CancellationToken token)
+    {
+        if (!CanLocate) return;
+        IsLocating = true;
+        LocationMessage = "Ustalam lokalizację…";
+        const string denied = "Brak zgody na lokalizację. Wpisz miejsce ręcznie lub zapisz notatkę bez niego.";
+        const string unavailable = "Nie udało się ustalić lokalizacji. Wpisz miejsce ręcznie lub spróbuj ponownie.";
+        try
+        {
+            var status = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
+            if (status is not (PermissionStatus.Granted or PermissionStatus.Restricted))
+                status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
+            token.ThrowIfCancellationRequested();
+            if (status is not (PermissionStatus.Granted or PermissionStatus.Restricted))
+            {
+                LocationMessage = denied;
+                return;
+            }
+
+            var request = new GeolocationRequest(GeolocationAccuracy.High, TimeSpan.FromSeconds(15));
+            var location = await Geolocation.Default.GetLocationAsync(request, token);
+            token.ThrowIfCancellationRequested();
+            if (location is null) { LocationMessage = unavailable; return; }
+            Place = FormattableString.Invariant($"{location.Latitude:F5}, {location.Longitude:F5}");
+            LocationMessage = "Pobrano współrzędne. Wybierz Zapisz, aby zachować je w notatce.";
+        }
+        catch (PermissionException) { LocationMessage = denied; }
+        catch (FeatureNotEnabledException) { LocationMessage = "Lokalizacja jest wyłączona. Wpisz miejsce ręcznie."; }
+        catch (FeatureNotSupportedException) { LocationMessage = "Urządzenie nie obsługuje lokalizacji. Wpisz miejsce ręcznie."; }
+        catch (OperationCanceledException) { LocationMessage = token.IsCancellationRequested ? "" : unavailable; }
+        catch (Exception) { LocationMessage = unavailable; }
+        finally { IsLocating = false; }
     }
 
     [RelayCommand(CanExecute = nameof(CanSave))]
@@ -85,6 +131,7 @@ public sealed partial class MaterialFormViewModel : ObservableObject, IQueryAttr
                 Number = _number > 0 ? _number : await _database.GetNextNumberAsync(),
                 Id = _id.Length > 0 ? _id : "note-" + Guid.NewGuid().ToString("N"),
                 Title = Title.Trim(), Text = Text.Trim(), Category = Category!,
+                Place = string.IsNullOrWhiteSpace(Place) ? null : Place.Trim(),
                 StudyYear = int.Parse(StudyYearText, CultureInfo.InvariantCulture), NoteDate = NoteDate?.Date
             };
             await _database.SaveAsync(material);
@@ -101,6 +148,7 @@ public sealed partial class MaterialFormViewModel : ObservableObject, IQueryAttr
     {
         if (IsBusy) return;
         IsBusy = true;
+        LocateCommand.Cancel();
         try { await Shell.Current.GoToAsync(".."); }
         catch (Exception ex) { Error = $"Nie można wrócić: {ex.Message}"; }
         finally { IsBusy = false; }

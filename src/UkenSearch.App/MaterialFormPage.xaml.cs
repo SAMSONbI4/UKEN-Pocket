@@ -9,4 +9,10 @@ public partial class MaterialFormPage : ContentPage
         InitializeComponent();
         BindingContext = viewModel;
     }
+
+    protected override void OnDisappearing()
+    {
+        if (BindingContext is MaterialFormViewModel form) form.LocateCommand.Cancel();
+        base.OnDisappearing();
+    }
 }

@@ -23,7 +23,7 @@ stored source text and a link to the university page.
 - Search in Polish using a local query embedding and cosine similarity.
 - Read the complete material, source URL, category and snapshot date.
 - Navigate between search, details and About while keeping the model loaded.
-- Save example materials in SQLite and keep them after restarting the app.
+- Create and edit personal notes in SQLite. Add a meeting place by typing it or using the device location.
 - Delete a material from details after confirmation; refresh the list and search results automatically.
 - Load document vectors prepared on a PC; the phone only encodes the question.
 - Download the model once or import it from a file, with size and SHA256 checks.
@@ -58,6 +58,14 @@ Download the Windows ZIP or Android APK from a [release](https://github.com/SAMS
 
 After the model is available, search works offline. Opening a source link still
 requires internet. Model files are separate from Git and release downloads.
+
+### Save a meeting place
+
+In the current source build, choose **Dodaj notatkę**. Type a room or building in
+**Miejsce** or tap **Użyj mojej lokalizacji** to request a single location reading.
+If you decline, you can still type a place or leave it blank. Tap **Zapisz** to
+store the note. The catalog and details show the saved place after restart.
+This works without loading Gemma. No background location access is requested.
 
 ## How it works
 
@@ -111,9 +119,9 @@ See [development instructions](CONTRIBUTING.md) for model checks and the update 
 
 ## Validation and current limits
 
-- **33 logic checks** cover vector math, package integrity, model import, material mapping, SQLite persistence, form validation and migration from the L06 schema.
+- **37 logic checks** cover vector math, package integrity, model import, material mapping, form validation, SQLite persistence and upgrades from L06 and L07.
 - Windows UI checks cover search, navigation, adding/editing notes, cancellation, deletion and restarting.
-- Windows and Android Release builds pass locally; the current APK still needs a physical-device smoke test.
+- Android emulator checks (API 37, x86_64) cover permission denial, manual entry, simulated coordinates and restart. Windows x64 and Android ARM64 Release builds pass locally. The ARM64 APK still needs testing on a phone.
 - On the small six-question evaluation set: **top 1 = 4/6, top 3 = 5/6**. This is not a general quality benchmark.
 - There are only twelve manually prepared summaries, with a **2026-10-25** snapshot.
 - Search returns up to three nearest remaining source passages, including for unrelated questions. Similarity is not confidence.

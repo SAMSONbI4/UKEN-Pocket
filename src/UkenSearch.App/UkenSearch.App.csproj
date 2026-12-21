@@ -11,8 +11,8 @@
     <Nullable>enable</Nullable>
     <ApplicationTitle>UKEN Search</ApplicationTitle>
     <ApplicationId>pl.uken.prototype.search</ApplicationId>
-    <ApplicationDisplayVersion>0.8</ApplicationDisplayVersion>
-    <ApplicationVersion>8</ApplicationVersion>
+    <ApplicationDisplayVersion>0.9</ApplicationDisplayVersion>
+    <ApplicationVersion>9</ApplicationVersion>
     <!-- Keep the established partial-trimming configuration; NativeAOT is not enabled. -->
     <TrimMode>partial</TrimMode>
     <WindowsPackageType>None</WindowsPackageType>

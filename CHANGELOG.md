@@ -7,6 +7,23 @@ User-visible changes are recorded here. Prototype versions use `0.x`; Git tags u
 
 No application changes yet.
 
+## 0.9.0 — 2026-12-21
+
+### Added
+
+- Personal notes can store a typed place or coordinates from a single foreground location request.
+- The form explains how to continue after denial or an unavailable location. Users can save without a place.
+- The catalog and details display saved places. Four SQLite checks cover migration, reopening, replacement and removal.
+
+### Fixed
+
+- Shortened the Android delete button label to fit narrow screens.
+
+### Known limits
+
+- Location was tested with simulated coordinates on an Android emulator. A physical phone test is pending.
+- The coursework SQLite version still triggers the advisory documented in README.
+
 ## 0.8.0 — 2026-11-29
 
 ### Added
