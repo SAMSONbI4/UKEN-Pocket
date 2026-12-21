@@ -21,6 +21,13 @@
                 <Label Text="Treść" Style="{StaticResource UkenBody}" />
                 <Editor Text="{Binding Text}" Placeholder="Co chcesz zapamiętać?" AutoSize="TextChanges" MinimumHeightRequest="80" AutomationId="NoteTextEditor" />
                 <Label Text="{Binding TextError}" Style="{StaticResource FieldError}" />
+                <Label Text="Miejsce (opcjonalnie)" Style="{StaticResource UkenBody}" />
+                <Entry Text="{Binding Place}" Placeholder="np. budynek główny, sala 32" MaxLength="200"
+                       IsReadOnly="{Binding IsLocating}" AutomationId="NotePlaceEntry" />
+                <Button Text="Użyj mojej lokalizacji" Command="{Binding LocateCommand}"
+                        Style="{StaticResource UkenSecondaryButton}" AutomationId="LocateNoteButton" />
+                <Label Text="{Binding LocationMessage}" Style="{StaticResource UkenCaption}"
+                       AutomationId="LocationMessageLabel" />
                 <Label Text="Kategoria" Style="{StaticResource UkenBody}" />
                 <Picker Title="Wybierz kategorię" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" AutomationId="NoteCategoryPicker" />
                 <Label Text="{Binding CategoryError}" Style="{StaticResource FieldError}" />

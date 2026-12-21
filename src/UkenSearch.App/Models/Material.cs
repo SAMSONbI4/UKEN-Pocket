@@ -17,6 +17,9 @@ public class Material
     public string Category { get; set; } = "";
     public int StudyYear { get; set; }
     public DateTime? NoteDate { get; set; }
+    public string? Place { get; set; }
+    [Ignore]
+    public bool HasPlace => !string.IsNullOrWhiteSpace(Place);
     [Ignore]
     public float? Similarity { get; set; }
 

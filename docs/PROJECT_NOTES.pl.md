@@ -6,7 +6,27 @@ Polecenia uruchamiaj z głównego katalogu repozytorium, nie z docs/.
 Autor: **Mykola Pozniakov**, nr albumu **180078**, grupa **3**.
 Kontakt uczelniany: s180078@student.uken.krakow.pl.
 
-Wersja 0.8 aplikacji w C#/.NET MAUI dla Windows x64 i Android ARM64.
+Wersja 0.9 aplikacji w C#/.NET MAUI dla Windows x64 i Android ARM64.
+
+## L08 — miejsce spotkania w notatce
+
+Wybierz **Dodaj notatkę** i uzupełnij wymagane pola. W polu **Miejsce** możesz
+wpisać nazwę budynku lub sali. Dopiero po naciśnięciu **Użyj mojej lokalizacji**
+aplikacja sprawdza uprawnienie `LocationWhenInUse` i w razie potrzeby prosi o zgodę.
+
+Po odmowie formularz wyświetla komunikat i zachowuje wpisane dane. Nadal można
+wpisać miejsce ręcznie albo zostawić je puste. Po uzyskaniu zgody komenda
+`LocateAsync` w `MaterialFormViewModel.cs` pobiera jeden odczyt z limitem 15 sekund.
+Wyjście z formularza anuluje odczyt. Przycisk **Zapisz** zapisuje wartość
+`Material.Place` w SQLite. Współrzędne widać na liście i w szczegółach notatki.
+Gemma nadal przeszukuje wyłącznie materiały UKEN.
+
+Na emulatorze Androida (API 37, x86_64) po odmowie zapisano ręcznie „Biblioteka UKEN”.
+Po edycji tej samej notatki i udzieleniu zgody zapisano testowe współrzędne
+50.07300, 19.91000. Po ponownym uruchomieniu na liście było 13 pozycji,
+w tym notatka z tymi współrzędnymi. Test na fizycznym telefonie pozostaje do wykonania.
+
+Commit „Spotkanie 8: funkcja telefonu”. Polecenie `./package-lab.ps1 -List 8` tworzy ZIP z historią Git.
 
 ## L07 — formularz własnych notatek
 
@@ -69,6 +89,9 @@ Podstawową rzeczą w aplikacji jest **materiał uczelni**. Publiczna klasa
 | `SourceUrl` | `string` | Adres oficjalnego źródła | Istnieje |
 | `VerifiedOn` | `DateTime?` | Data sprawdzenia źródła | Data istniejącego pakietu; null dla lokalnego przykładu |
 | `Category` | `string` | Opłaty, Dokumenty, Kontakty itd. | Wdrożone jako tekst zgodnie ze ściągą L04 |
+| `StudyYear` | `int` | Rok studiów | L07, wartość 1–6 dla nowych notatek |
+| `NoteDate` | `DateTime?` | Data notatki | L07, niezależna od daty weryfikacji źródła |
+| `Place` | `string?` | Nazwa miejsca lub współrzędne | L08, puste pole oznacza null |
 | `Similarity` | `float?` | Cosinus dla danego zapytania | null w katalogu, liczba w wynikach Gemma |
 
 MaterialCatalog tworzy obiekty z istniejącego corpus.json. Data nie jest datą

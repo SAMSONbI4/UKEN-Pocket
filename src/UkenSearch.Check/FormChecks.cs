@@ -56,6 +56,33 @@ internal static class FormChecks
                     rows[0].Category == "Dokumenty" && !rows[0].HasSource && !rows[0].HasSimilarity,
                     "edited note retains identity count and new field values after reopening");
             }
+
+            // Start the next upgrade from an actual L07 row with an existing study year and date.
+            using (var old = new SQLiteConnection(path))
+                old.Execute("ALTER TABLE Material DROP COLUMN Place");
+            await using (var upgraded = new MaterialDatabase(path))
+            {
+                var note = (await upgraded.GetAllAsync()).Single();
+                check(!note.HasPlace && note.StudyYear == 3 && note.NoteDate == date && note.DatabaseId == id,
+                    "L07 notes gain an optional place without losing their original fields");
+                note.Place = "50.07300, 19.91000";
+                await upgraded.SaveAsync(note);
+            }
+            await using (var reopened = new MaterialDatabase(path))
+            {
+                var note = (await reopened.GetAllAsync()).Single();
+                check(note.HasPlace && note.Place == "50.07300, 19.91000" && note.DatabaseId == id,
+                    "location survives closing and reopening the SQLite database");
+                note.Place = "Budynek główny, sala 32";
+                await reopened.SaveAsync(note);
+                var edited = (await reopened.GetAllAsync()).Single();
+                check(edited.HasPlace && edited.Place == note.Place && edited.DatabaseId == id,
+                    "manual place replaces coordinates without duplicating a note");
+                edited.Place = null;
+                await reopened.SaveAsync(edited);
+                check(!(await reopened.GetAllAsync()).Single().HasPlace,
+                    "clearing an optional place is persisted");
+            }
         }
         finally { Directory.Delete(directory, recursive: true); }
     }

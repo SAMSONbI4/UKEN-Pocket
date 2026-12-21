@@ -34,7 +34,7 @@ Commands run from the repository root in PowerShell.
 git diff --check
 ```
 
-`Unit` runs 26 executable checks without the 165 MB model. A failure returns a nonzero
+`Unit` runs 37 executable checks without the 165 MB model. A failure returns a nonzero
 exit code. It is a console check runner, not a `dotnet test` project.
 
 For app changes, build the affected platforms:
@@ -57,8 +57,9 @@ ranking. Do not present a successful run as perfect search accuracy. The optiona
 `--strict-quality` argument to `UkenSearch.Check` requires every expected top-1 hit.
 
 For UI changes, record platform and version while checking: catalog → details →
-back → same item again; add a local example; search; details; switch tabs and return.
-Android compilation is not a substitute for testing on a phone.
+back → same item again → add and edit a note → search → details → switch tabs and return.
+For location changes, deny access and save a typed place. Then allow access, save
+coordinates and reopen the app. Record whether the device was an emulator or a phone.
 
 ## CI and build artifacts
 

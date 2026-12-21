@@ -78,7 +78,8 @@ have no prepared vectors and never enter the semantic ranking.
 Delete first uses `DisplayAlertAsync`. Cancel leaves the database untouched; confirm
 deletes through the service and navigates back. `OnAppearing` reloads the current view.
 The vector package is immutable and separate from this editable local catalog.
-SQLite-net adds the L07 StudyYear and NoteDate columns on opening an L06 database.
+SQLite-net adds missing columns on open, including StudyYear and NoteDate from L07
+and nullable Place from L08. Existing notes keep their identities and start with no place.
 Automatic merging with a future corpus release is not implemented.
 
 ## Note form
@@ -101,6 +102,19 @@ cannot be edited through the form; new and legacy local notes can. Notes have an
 independent NoteDate, not an invented source verification date, and no search vector.
 The existing knowledge package and ranking implementation are unchanged.
 
+## Optional location
+
+`LocateCommand` checks `LocationWhenInUse` only after a tap. Android declares
+coarse and fine location and treats location hardware as optional. Windows declares
+the location capability. The form requests one reading with a 15-second timeout.
+Leaving the form cancels the request. Save waits until the request finishes.
+
+Coordinates use invariant decimal points and five fractional digits. The same
+field accepts a manually entered place. A failed request leaves the previous
+value intact. Only Save writes the trimmed value to SQLite, using null for a
+blank field. The list and details hide empty places. Coordinates never enter
+the embedding pipeline.
+
 ## Boundaries
 
 | Component | Depends on | Does not own |
@@ -116,8 +130,8 @@ and its version policy must be implemented before claiming automatic updates.
 
 ## Baseline
 
-Version 0.8: Windows x64 and Android ARM64, .NET 10 MAUI. Twelve fragments from the
-2026-10-25 snapshot; package size 41,194 bytes. Thirty-three logic checks pass. The small
+Version 0.9 runs on Windows x64 and Android ARM64 with .NET 10 MAUI. The twelve
+fragments from 2026-10-25 take 41,194 bytes. Thirty-seven logic checks pass. The small
 model evaluation reports top1 4/6 and top3 5/6; no rejection threshold is implemented.
 
 The encoder is the third-party `SentenceTransformers.EmbeddingGemma2` C# package,
