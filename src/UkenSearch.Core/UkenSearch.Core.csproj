@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.ML" Version="6.0.0" />
     <PackageReference Include="SentenceTransformers.EmbeddingGemma2" Version="26.10.6453" />
     <PackageReference Include="MessagePack" Version="3.1.12" />
     <EmbeddedResource Include="Data/corpus.json" />
